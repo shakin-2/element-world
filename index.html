@@ -34,7 +34,7 @@ h1{font:400 clamp(22px,3.4vw,34px)/1.05 "DotGothic16",sans-serif;margin:0;letter
 .stages{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 h1 small{font-size:.55em;color:var(--sub)}
 body[data-v=title] header h1,body[data-v=dex] header h1,body[data-v=lab] header h1{display:none}
-.hero{position:relative;border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);height:clamp(250px,46vh,430px);overflow:hidden}
+.hero{touch-action:manipulation;position:relative;border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);height:clamp(250px,46vh,430px);overflow:hidden}
 @media(max-width:600px){.hero{height:260px}.lineup div{width:17%}}
 .hero .bg{position:absolute;inset:0}
 .logo{position:absolute;left:0;right:0;top:9%;text-align:center;color:#fff;padding:0 12px}
@@ -850,10 +850,16 @@ function next(){
   else{B.hit=[];$('choices').className='choices ptmode';$('choices').innerHTML=ptHTML()}
   $('choices').style.display='';$('prompt').style.display='';setCur($('choices').querySelector('button'));
   $('fb').className='fb';$('go').className='go';$('result').className='result';
+  if(B.qn>1&&scrollY>0)window.scrollTo({top:0,behavior:'smooth'});   /* show the new question from the top */
 }
 function startReview(){const ks=Object.keys(S.weak).sort((a,b)=>(S.miss[b]||0)-(S.miss[a]||0)).slice(0,8),sel=shuf(ks).slice(0,5);
   B={st:'review',en:'review',subj:sel,qi:0,got:0,hp:sel.length,max:sel.length,life:LIFE(),lmax:LIFE(),qn:0,done:false};battling(true);render();next()}
-function showGo(){$('go').className='go show';setCur($('go'));requestAnimationFrame(()=>(B.life<=0&&innerWidth<900?$('arena'):$('go')).scrollIntoView({block:'nearest',behavior:'smooth'}))}
+function showGo(){$('go').className='go show';setCur($('go'));requestAnimationFrame(()=>{
+  if(B.life<=0&&innerWidth<900)return $('arena').scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(innerWidth>=900)return $('go').scrollIntoView({block:'nearest',behavior:'smooth'});
+  /* phone: bring the next button to the bottom of the screen, but never hide the top of the explanation under the sticky battle picture */
+  const g=$('go').getBoundingClientRect(),f=$('fb').getBoundingClientRect(),a=$('arena').getBoundingClientRect().height;
+  const want=scrollY+g.bottom+14-innerHeight,limit=scrollY+f.top-a-10;window.scrollTo({top:Math.max(scrollY,Math.min(want,limit)),behavior:'smooth'})})}
 /* one-shot animation classes are removed when done, so they don't replay when the view is shown again */
 document.addEventListener('animationend',e=>{const t=e.target;if(t.classList.contains('walk')){t.classList.remove('walk');return}['popup','popup2','lunge','shake','enter','walking','atk'].forEach(c=>t.classList.remove(c))});
 function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
