@@ -177,7 +177,7 @@ body.kb .ch.kcur{transform:translateY(-2px)}
 .keys{margin:0;color:var(--sub);font-size:13px}
 .ch.ok{background:var(--ok);color:#fff}.ch.ng{background:var(--ng);color:#fff}
 .ch:disabled{cursor:default}
-.fb{border-radius:0;padding:10px 14px;background:var(--soft);display:none}
+.fb{border-radius:0;padding:10px 14px;background:var(--soft);display:none}.fb.show{cursor:pointer}
 .fb.show{display:block}
 .fb b{font-family:"DotGothic16",sans-serif;font-weight:400;font-size:19px;display:block}
 .go{min-height:50px;border:3px solid var(--line);border-radius:0;background:var(--ink);color:var(--bg);font-weight:400;font-size:18px;display:none}
@@ -1207,6 +1207,8 @@ $('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)r
   const k=e.target.closest('.key');if(k){if(k.id==='ptOk')return ptOk();if(k.id==='padOk')padOk();else if(k.id==='padDel')padKey('del');else padKey(k.dataset.k);return}
   const c=e.target.closest('.pc[data-e]');if(c)ptClick(c.dataset.e,c)});
 $('go').addEventListener('click',()=>{if(B.st==='review'?B.qi>=B.subj.length:(B.hp<=0||B.life<=0))finish();else next()});
+/* tapping the explanation box also moves on (unless the player is selecting text) */
+$('fb').addEventListener('click',e=>{if(!$('go').classList.contains('show')||e.target.closest('a,button,input')||String(getSelection())!=='')return;$('go').click()});
 $('result').addEventListener('click',e=>{if(e.target.id==='nextSt'){const i=ST.findIndex(t=>t.id===B.st);S.stage=ST[i+1].id;save();B={};start()}
   if(e.target.id==='again')B.st==='review'?startReview():start(B.hp<=0);if(e.target.id==='toTitle')view('title');if(e.target.id==='toRes'){dlgFrom=e.target;results()}});
 $('tPart').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){S.partner='e:'+b.dataset.pt;save();partners();setCur($('tPart').querySelector(`[data-pt="${b.dataset.pt}"]`))}});
