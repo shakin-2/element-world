@@ -68,7 +68,7 @@ h2.t.tsel{margin:26px 0 12px}
 @media(min-width:900px){.game{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}}
 .arena{position:relative;border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);border-radius:0;overflow:hidden;height:clamp(280px,46vh,470px)}
 @media(max-width:899px){.arena{position:sticky;top:0;z-index:5;height:clamp(240px,38vh,330px)}.arena .en{width:min(30%,170px);top:30%}.arena .en.boss{width:min(36%,200px);top:28%}.arena .etag .nm{flex-wrap:nowrap}.arena .etag .nm span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.arena .etag .kind{font-size:11px;padding:1px 4px;white-space:nowrap;flex:none}.arena .pa{width:min(26%,150px)}.arena .ptag{bottom:5%}.arena .tag{font-size:13px;padding:3px 7px;border-width:2px}.arena .hearts{font-size:14px}.arena .etag{width:min(52%,230px)}.arena .ko{font-size:18px;padding:8px 14px;top:35%}}
-@media(min-width:900px){.arena{height:600px;align-self:start;position:sticky;top:12px;z-index:5}.game{align-items:start}}
+@media(min-width:900px){.arena{height:600px;align-self:start;position:sticky;top:12px;z-index:5}.game{align-items:start;grid-template-rows:auto 1fr}.game>.arena{grid-row:1/span 2}.game>.below{grid-column:2;grid-row:2;align-self:start}}
 .below{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}.below:not(:has(.show)){display:none}
 .below .fb{border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);background:var(--pan);padding:12px 16px}
 .bg{position:absolute;inset:0}.bg svg{width:100%;height:100%;display:block}
@@ -233,6 +233,14 @@ h2.t{font:400 22px/1.15 "DotGothic16",sans-serif;margin:0 0 4px}
 @keyframes lunge{40%{transform:translate(22%,-14%)}}
 @keyframes shake{20%,60%{transform:translateX(-7%) rotate(-4deg)}40%,80%{transform:translateX(7%) rotate(4deg)}}
 @keyframes popup{0%{opacity:0;transform:translateY(10px)}25%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+/* PC (wide screens): larger answer panel, text, keys and periodic table */
+@media(min-width:1100px){.wrap{max-width:1500px}.game{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+ .panel{padding:22px 24px;gap:16px}.qhead{font-size:16px}.prompt{font-size:28px}.eq{font-size:31px}
+ .ch{font-size:24px;min-height:80px}.choices{gap:12px}.choices.long .ch{font-size:20px;padding:12px 16px}
+ .padout{min-height:70px;font-size:38px}.padout .ph{font-size:22px}.pad{gap:8px}.key{min-height:60px;font-size:27px}.key.fn{font-size:19px}.key small{font-size:12px}
+ .ptab{grid-template-columns:22px repeat(18,minmax(0,1fr));gap:3px}.pn{font-size:13px}.pc{font-size:clamp(12px,1.05vw,18px)}.pmsg{font-size:15px}.ptn{font-size:15px}
+ .go{min-height:58px;font-size:21px}.fb{font-size:18px;line-height:1.7}.quit{font-size:15px;padding:4px 14px}.qq{font-size:15px}}
+@media(min-width:1500px){.prompt{font-size:31px}.eq{font-size:34px}.ch{font-size:28px;min-height:88px}.choices.long .ch{font-size:22px}.key{min-height:66px;font-size:30px}.padout{font-size:42px}.fb{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.strip.walk,.enter,.walking{animation:none}.mon svg{animation:none}.lunge,.shake{animation:none}.popup,.popup2{animation:none}.hp i,.bar i{transition:none}}
 @media(max-width:600px){.slot{min-height:160px}.slot svg{width:84px;height:84px}.ch{font-size:17px;min-height:54px}.tag{padding:4px 8px}.hearts{font-size:17px}}
 </style>
@@ -1258,7 +1266,7 @@ let IMG=null;const DLP=(async()=>{try{return window.claude&&window.claude.use?aw
 async function dlImg(){const m=$('rMsg'),b=$('rDl');if(!IMG)return;b.disabled=true;
   const say=t=>{m.textContent=t;m.hidden=false};
   try{const dl=await Promise.race([DLP,new Promise(r=>setTimeout(()=>r(null),3000))]);
-    if(!dl){say('この画面ではダウンロードできません。画像を長押し（パソコンは右クリック）して保存してね。');return}
+    if(!dl){if(window.self===window.top){const a=document.createElement('a'),u=URL.createObjectURL(IMG.blob);a.href=u;a.download=IMG.file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('保存しました！（ダウンロードフォルダを見てね）');return}say('この画面ではダウンロードできません。画像を長押し（パソコンは右クリック）して保存してね。');return}
     await dl.save({filename:IMG.file,data:IMG.blob});say('保存しました！');}
   catch(e){const c=e&&e.code;say(c==='declined'?'保存をやめました。もう一度押すと保存できます。':c==='rate_limited'?'少し待ってから、もう一度押してね。':'この画面ではダウンロードできません。画像を長押し（パソコンは右クリック）して保存してね。')}
   finally{b.disabled=false}}
