@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Element World ～元素の大冒険～</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+/* VOICE  occasion: a bright handheld-game for 13–17 year olds who think chemistry is hard
+   IDEA   a retro pixel-art handheld cartridge: every element is a creature whose number of arms = its bonding hands
+   PICTURE the battle arena (scene per stage) with the wild element and your partner facing off
+   COLOUR yellow lab housing, ink-black chunky outlines; metal coral, nonmetal blue, noble violet, compound pink
+   TYPE   DotGothic16 pixel font throughout; sprites and scenes drawn on 32px and 96px pixel grids
+   LAYOUT laptop: arena left, quiz right; phone: tabs, arena, question, choices stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#231c3a);--ink:light-dark(#1b1838,#f4f0ff);--pan:light-dark(#fffdf5,#16112a);--line:light-dark(#1b1838,#0b0816);--sub:light-dark(#5b5674,#b8b0d6);--metal:#ff6f59;--non:#3b8bff;--noble:#a47cff;--comp:#ff4f9a;--ok:#1fae6b;--ng:#e5383b;--soft:light-dark(#fff3c4,#2c2448)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DotGothic16","Hiragino Maru Gothic ProN","Meiryo",sans-serif;font-weight:400;overflow-x:clip}
+b,strong{font-weight:400}
+svg{image-rendering:pixelated}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--non);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px max(16px,3vw) 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+h1{font:400 clamp(22px,3.4vw,34px)/1.05 "DotGothic16",sans-serif;margin:0;letter-spacing:-.01em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:44px;padding:6px 16px;border:3px solid var(--line);border-radius:0;background:var(--pan);font-weight:400}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.badge{background:var(--pan);border:3px solid var(--line);border-radius:0;padding:4px 12px;font-weight:400;white-space:nowrap}
+.badge b{font-family:"DotGothic16",sans-serif;font-weight:400}
+.stages{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+h1 small{font-size:.55em;color:var(--sub)}
+body[data-v=title] header h1,body[data-v=dex] header h1,body[data-v=lab] header h1{display:none}
+.hero{position:relative;border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);height:clamp(250px,46vh,430px);overflow:hidden}
+@media(max-width:600px){.hero{height:260px}.lineup div{width:17%}}
+.hero .bg{position:absolute;inset:0}
+.logo{position:absolute;left:0;right:0;top:9%;text-align:center;color:#fff;padding:0 12px}
+.logo h2{font:400 clamp(44px,9vw,92px)/1 "DotGothic16",sans-serif;margin:0;letter-spacing:.02em;text-shadow:4px 0 0 #1b1838,-4px 0 0 #1b1838,0 4px 0 #1b1838,0 -4px 0 #1b1838,4px 4px 0 #1b1838,-4px -4px 0 #1b1838,4px -4px 0 #1b1838,-4px 4px 0 #1b1838,8px 8px 0 #ff6f59}
+.logo p{font-size:clamp(20px,3.4vw,32px);margin:12px 0 0;text-shadow:3px 0 0 #1b1838,-3px 0 0 #1b1838,0 3px 0 #1b1838,0 -3px 0 #1b1838,3px 3px 0 #1b1838}
+.lineup{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;gap:1%}
+.lineup div{width:clamp(54px,13%,124px);aspect-ratio:1}
+.lineup svg{width:100%;height:100%;display:block;animation:bob 1.4s steps(2) infinite}
+.lineup div:nth-child(even) svg{animation-delay:.35s}
+h2.t.tsel{margin:26px 0 12px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+.stc{border:4px solid var(--line);background:var(--pan);box-shadow:5px 5px 0 var(--line);padding:0;text-align:left;display:flex;flex-direction:column}
+.stc .th{height:auto;aspect-ratio:6/1;overflow:hidden;border-bottom:4px solid var(--line)}
+.stc .th svg{width:100%;height:100%;display:block}
+.stc .tx{padding:8px 12px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:0;align-items:center}.stc .tx b,.stc .tx small{grid-column:1}
+.stc b{font-size:21px;font-weight:400;line-height:1.3}
+.stc small{color:var(--sub);font-size:14px}
+.stc .st{grid-column:2;grid-row:1/3;justify-self:end;font-size:13px;background:var(--soft);padding:4px 10px;display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap;line-height:1.35}.stc .st .stars{font-size:17px}
+.stc:hover:not(:disabled){transform:translateY(-3px)}
+.stc:disabled{cursor:not-allowed}
+.stc:disabled .th{filter:grayscale(1) brightness(.8)}
+.stc:disabled b{color:var(--sub)}
+.tmenu{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.tbtn{min-height:52px;padding:6px 26px;border:3px solid var(--line);background:var(--pan);box-shadow:4px 4px 0 var(--line);font-size:19px}
+.stg{flex:none;min-height:48px;padding:6px 14px;border:3px solid var(--line);border-radius:0;background:var(--pan);font-weight:400;text-align:left;line-height:1.25}
+.stg small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.stg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stg[aria-pressed=true] small{color:var(--bg)}
+.stg:disabled{opacity:.55;cursor:not-allowed}
+.game{display:grid;gap:14px}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}}
+.arena{position:relative;border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);border-radius:0;overflow:hidden;height:clamp(280px,46vh,470px)}
+@media(max-width:899px){.arena{position:sticky;top:0;z-index:5;height:clamp(240px,38vh,330px)}.arena .en{width:min(30%,170px);top:30%}.arena .en.boss{width:min(36%,200px);top:28%}.arena .etag .nm{flex-wrap:nowrap}.arena .etag .nm span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.arena .etag .kind{font-size:11px;padding:1px 4px;white-space:nowrap;flex:none}.arena .pa{width:min(26%,150px)}.arena .ptag{bottom:5%}.arena .tag{font-size:13px;padding:3px 7px;border-width:2px}.arena .hearts{font-size:14px}.arena .etag{width:min(52%,230px)}.arena .ko{font-size:18px;padding:8px 14px;top:35%}}
+@media(min-width:900px){.arena{height:600px;align-self:start;position:sticky;top:12px;z-index:5}.game{align-items:start}}
+.below{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}.below:not(:has(.show)){display:none}
+.below .fb{border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);background:var(--pan);padding:12px 16px}
+.bg{position:absolute;inset:0}.bg svg{width:100%;height:100%;display:block}
+.strip{height:100%;display:flex}.strip svg{height:100%;width:auto;aspect-ratio:288/60;flex:none}
+.strip.walk{animation:walk 1.3s steps(26) forwards}@keyframes walk{to{transform:translateX(-33.3333%)}}
+.enter{animation:enter 1.3s steps(13)}@keyframes enter{from{transform:translateX(170%)}}
+.walking{animation:hop .32s steps(2) 4}@keyframes hop{50%{transform:translateY(-7%)}}
+.mon{position:absolute;aspect-ratio:1}.mon svg{width:100%;height:100%;display:block;overflow:visible;animation:bob 1.4s steps(2) infinite}
+.en svg{animation-delay:.35s}
+@keyframes bob{50%{translate:0 -3%}}
+.en{right:5%;top:8%;width:min(42%,240px)}
+.pa{left:4%;bottom:3%;width:min(36%,210px)}
+
+.tag{position:absolute;background:#fffdf5;color:#1b1838;border:3px solid #1b1838;border-radius:0;padding:6px 12px;width:min(48%,250px)}
+.tag .nm{font-weight:400;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;line-height:1.3}
+.tag .nm span{font:400 15px "DotGothic16",sans-serif}
+.etag{right:4%;top:4%}
+.atb{display:none;height:8px;margin-top:4px;border:2px solid var(--line);background:#e6e1d3}.atb i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ff8a3d 0 6px,#d9452b 6px 8px)}body[data-mode=active] .atb{display:block}
+.atk{animation:atk .45s steps(3)}@keyframes atk{40%{transform:translate(-24%,14%)}}
+.atb.full i{background:#d9452b}
+.road{display:flex;align-items:center;gap:5px;font-size:13px;color:#1b1838;margin-bottom:5px}.road:empty{display:none}@media(max-width:600px){.road .rl{display:none}.road{gap:3px;padding:3px 5px}.road i{width:12px;height:12px;border-width:2px}.road i.boss{font-size:11px;padding:0 3px}}
+.ko{position:absolute;left:0;right:0;top:40%;margin:auto;width:fit-content;z-index:3;background:#1b1838;color:#fff;border:4px solid #fffdf5;box-shadow:0 0 0 4px #1b1838;padding:14px 22px;font:400 clamp(20px,3vw,30px) "DotGothic16",sans-serif;white-space:nowrap;display:none}.ko.show{display:block;animation:reveal .5s steps(5)}.road i{width:18px;height:18px;border:3px solid var(--line);background:#fffdf5;display:inline-block}.road i.done{background:var(--ok)}.road i.now{background:#ffd23f;animation:blink 1s steps(2) infinite}.road i.boss{width:auto;height:auto;padding:0 6px;font-style:normal;font-size:12px;line-height:18px;color:var(--line)}.road i.boss.now{background:#ff8a5c}@keyframes blink{50%{background:#fffdf5}}
+.k-boss{background:#d9452b}
+.tchbox .trow{display:flex;justify-content:space-between;align-items:center;gap:8px}.tchbox .tnode{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:0 0 58%}.tchbox .trow .tnode .sbtn{padding:4px 2px;font-size:13px;min-width:0}.tchbox .trow .sbtn{min-width:56px;padding:4px 8px}
+.tchb{position:absolute;top:8px;left:8px;background:#d9452b;color:#fff;font-size:12px;padding:2px 8px;border:2px solid var(--line)}
+.flinch{color:#d9480f}
+.hl{color:#e5384f;letter-spacing:1px}
+.tab.snd{font-size:18px;min-width:44px;padding-left:8px;padding-right:8px}.snd.mute{opacity:.55;text-decoration:line-through}
+.dbox.sbox{width:min(100%,400px)}.srow{display:grid;grid-template-columns:4.5em repeat(4,minmax(0,1fr));gap:6px;align-items:center;text-align:left}.srow b{font-weight:400}
+.sbtn{border:2px solid var(--line);background:#fffdf5;padding:6px 0;font-size:15px;box-shadow:2px 2px 0 var(--line)}.sbtn.on{background:var(--line);color:#ffd34d}
+
+.hfx{position:absolute;pointer-events:none;z-index:6;animation:hfade 1s forwards}.hfx svg{width:100%;height:100%;overflow:visible;display:block}
+.hfx polyline{stroke-dasharray:60;stroke-dashoffset:60;animation:hdraw .16s steps(4) forwards}
+.hfx.zap polyline{animation:hdraw .08s steps(2) forwards,hblink .5s steps(2) .1s}
+.hfx .spk,.hfx .shd{opacity:0}.hfx .spk{animation:hpop .3s steps(2) forwards}
+.hfx .bkf{transform-box:fill-box;transform-origin:center;animation:hthrow .32s linear forwards}
+.hfx .shd{animation:hburst .45s steps(5) .32s forwards}
+.hfx .flm{transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:hflame .75s steps(6) forwards}
+@keyframes hfade{0%,70%{opacity:1}100%{opacity:0}}
+@keyframes hdraw{to{stroke-dashoffset:0}}
+@keyframes hblink{50%{opacity:.2}}
+@keyframes hpop{0%{opacity:1;transform:scale(.5)}100%{opacity:1}}
+@keyframes hthrow{0%{transform:translate(16px,-8px) rotate(-260deg)}95%{transform:translate(0,0) rotate(0);opacity:1}100%{opacity:0}}
+@keyframes hburst{0%{opacity:1;transform:translate(0,0)}100%{opacity:1;transform:translate(var(--dx),var(--dy))}}
+@keyframes hflame{0%{opacity:0;transform:translateY(8px) scaleY(.4)}20%{opacity:1}50%{transform:translateY(-2px) scaleY(1.15)}75%{transform:translateY(-4px) scaleY(.9)}100%{opacity:1;transform:translateY(-8px) scaleY(1.05)}}
+.pa.zapped{animation:hzap .45s steps(1)}
+@keyframes hzap{0%,40%,80%{filter:brightness(2.2) saturate(.3)}20%,60%,100%{filter:none}}
+
+.eqn{display:block;margin:6px 0 4px;font-size:1.12em;line-height:1.5}.tm{white-space:nowrap}.bx{color:#d9480f}
+.freed.fam,.big.fam{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}.freed.fam{width:86%;margin:24% auto 0}.freed.fam svg{width:33%}.result .big.fam{width:auto;max-width:400px;height:auto;margin:0 auto;gap:2px}.result .big.fam svg{width:min(60px,14vw);height:min(60px,14vw)}
+.bossW{position:relative;width:100%;height:100%}.bossW>svg{width:100%;height:100%}
+.cage{position:absolute;left:30%;top:96%;width:40%;aspect-ratio:1;border:3px solid #1b1838;background:rgba(255,253,245,.35)}
+.cage::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 16%,#1b1838 16% 22%);pointer-events:none}
+.cage svg{width:100%;height:100%}@media(max-width:899px){.arena .en.boss{width:min(32%,170px);top:28%;right:4%}.cage{left:28%;top:96%;width:44%;border-width:2px}}.freed{width:62%;margin:28% auto 0}
+.ko.bin{display:none;top:26%;text-align:center;line-height:1.5;white-space:normal;width:min(90%,500px);box-sizing:border-box;padding:12px 14px;font-size:24px}.ko.bin small{font-size:15px;display:block;margin-top:4px}@media(max-width:899px){.ko.bin{font-size:min(16px,4.3vw);top:20%;padding:8px 8px;width:94%}.ko.bin small{font-size:11px}}.ko.bin.show{display:block;animation:popup2 .4s steps(4)}.en.boss{width:min(52%,290px);top:3%}
+.stars{color:#f2a900;letter-spacing:2px;font-size:16px}.stars .off{color:#cfc8b4}
+.clr li{list-style:none;margin:2px 0}.ptag{left:4%;bottom:4%;width:auto;display:flex;align-items:center;gap:10px}.ptag .hearts{margin:0}.pa{bottom:17%}.en{top:24%;right:4%}.en.boss{top:21%}
+.hp{height:12px;border:2px solid #1b1838;border-radius:0;background:#e6e1d3;overflow:hidden;margin-top:4px}
+.hp i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--ok) 0 8px,#147a4a 8px 10px);transition:width .4s steps(4)}
+.hearts{font-size:20px;letter-spacing:2px;color:var(--ng);margin-top:2px}
+.kind{display:inline-block;white-space:nowrap;font-size:13px;padding:0 8px;border-radius:0;color:#fff;font-weight:400}
+.k-unk{background:#8a8799}
+.k-pion{background:#1f9e93}.k-ex{background:#b05fc9}
+.popup2{animation:reveal .5s steps(5)}
+@keyframes reveal{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+.k-metal{background:var(--metal)}.k-non{background:var(--non)}.k-noble{background:var(--noble)}.k-comp{background:var(--comp)}
+.pop{position:absolute;right:20%;top:12%;font:400 34px "DotGothic16",sans-serif;color:#fff;-webkit-text-stroke:2px #1b1838;opacity:0;pointer-events:none}
+.panel{background:var(--pan);border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);border-radius:0;padding:16px;display:flex;flex-direction:column;gap:12px}
+.qhead{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0;color:var(--sub);font-weight:400;font-size:14px}
+.prompt{font-size:clamp(19px,2.3vw,23px);font-weight:400;line-height:1.45;margin:0}
+.blank{display:inline-block;min-width:1.6em;text-align:center;border:3px dashed var(--comp);border-radius:0;color:var(--comp);margin:0 2px}
+.eq{font-family:"DotGothic16",sans-serif;font-weight:400;font-size:clamp(20px,2.6vw,26px);display:block;margin:6px 0;overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices.long{grid-template-columns:minmax(0,1fr)}
+.choices.padmode,.choices.ptmode{display:block}
+.padout{border:3px solid var(--line);background:#fff;min-height:56px;font-size:30px;padding:6px 14px;margin-bottom:10px;letter-spacing:1px}.padout .ph{color:#bbb;font-size:18px}.padout .cur{animation:blink 1s steps(2) infinite;color:var(--sub)}.padout.okc{background:#dff5e8}.padout.ngc{background:#ffe1e1}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pad.abc{grid-template-columns:repeat(7,minmax(0,1fr))}.pad:not(.abc){grid-template-columns:repeat(8,minmax(0,1fr))}.pad:not(.abc) .key{grid-column:span 2}.pad:not(.abc) .key.sg{grid-column:span 1}
+.key{min-height:46px;border:3px solid var(--line);background:var(--soft);font-size:20px;box-shadow:0 3px 0 var(--line);padding:0}.key.fn{font-size:15px;background:#fffdf5}.key.ok2{background:var(--line);color:#ffd23f}.pad.abc .key.fn{grid-column:span 2}.pad .key.ok2,.pad.abc .key.ok2{grid-column:1/-1}.key small{display:block;font-size:10px;line-height:1;color:var(--sub)}.cg{font-size:.78em;vertical-align:.55em;line-height:0;font-family:Arial,"Hiragino Sans",sans-serif;font-weight:700;margin-left:1px}.cs{font-size:.7em;vertical-align:-.25em;line-height:0}
+.quitbar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:-6px;min-height:30px}.quit{border:2px solid var(--line);background:#fffdf5;font-size:13px;padding:3px 12px;box-shadow:2px 2px 0 var(--line)}.quit.alt{background:var(--line);color:#ffd23f}.qq{font-size:13px;color:#d9480f}
+body.battling .tabs,body.battling .hmenu{display:none}.hmenu{display:flex;gap:6px;margin-left:auto}.hmenu .ws{display:none}@media(max-width:600px){header{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 34px;gap:4px 3px}header h1{grid-column:1/-1}
+header .tab.snd{min-width:0;padding:0;font-size:15px}header .tabs,header .hmenu{display:contents}header .tab{padding:4px 0;font-size:min(13px,3.2vw);min-height:40px;border-width:2px;white-space:nowrap}.hmenu .wl{display:none}.hmenu .ws{display:inline}}
+.dlg{position:fixed;inset:0;background:rgba(27,24,56,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.dlg[hidden]{display:none}
+.dbox.tbox{width:min(100%,460px);text-align:left}.tbox h3{margin:0;font:400 22px "DotGothic16",sans-serif;text-align:center}.tbox .tsp{display:flex;justify-content:center;gap:6px}.tbox .tsp svg{width:64px;height:64px}
+.dbox.tbox b{font-size:inherit;font-weight:700}.tbox ul{margin:0;padding-left:1.2em;line-height:1.7}.tbox li{margin:2px 0}.tnav{display:flex;gap:8px;align-items:center}.tnav .go{flex:1;margin:0}.tnav .pg{font-size:14px;color:var(--sub);min-width:3em;text-align:center}
+.dbox.rbox{width:min(100%,560px);max-height:calc(100vh - 32px);overflow:auto;text-align:left;gap:12px}.rbox .note{text-align:left}.rbox h3{margin:0;font:400 24px "DotGothic16",sans-serif;text-align:center}
+.rhead{display:flex;gap:12px;align-items:center}.rhead svg{width:72px;height:72px;flex:none}.rhead .rn{display:grid;gap:4px;flex:1;font-size:15px}
+.rhead input{font:inherit;font-size:18px;padding:4px 8px;border:3px solid var(--line);background:#fff;width:100%;box-sizing:border-box}
+.rtab{width:100%;border-collapse:collapse;font-size:15px}.rtab th,.rtab td{border:2px solid var(--line);padding:6px 8px}.rtab th{background:var(--line);color:#fff;font-weight:400}.rtab td.c{text-align:center;white-space:nowrap}.rtab th{white-space:nowrap}.rtab .st{color:#f0a020;letter-spacing:2px;white-space:nowrap}.rtab .off{color:#bbb}.rtab tr.lk td{color:var(--sub)}
+.rsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rsum div{border:2px solid var(--line);background:#fff;padding:6px 4px;text-align:center;font-size:13px}.rsum b{display:block;font:400 20px "DotGothic16",sans-serif}
+@media(max-width:600px){.dbox.rbox{padding:12px;gap:8px}.rbox h3{font-size:20px}.rhead svg{width:52px;height:52px}.rhead .rn{font-size:12px}.rhead input{font-size:16px}.rtab{font-size:13px}.rtab th,.rtab td{padding:4px 5px}.rsum{gap:4px}.rsum div{font-size:10px;padding:4px 2px}.rsum b{font-size:15px}.rbox .note{font-size:12px;line-height:1.5}}.dbox{background:var(--pan);border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:18px;width:min(100%,380px);display:grid;gap:10px;text-align:center}.dbox p{margin:0 0 4px;line-height:1.6}.dbox b{font-size:20px;font-weight:400}.dbox .quit{justify-self:center}
+.oshii{color:#d9480f;font-size:17px;display:inline}.yr{font-weight:bold;font-size:18px;color:var(--ink,#1c1a33)}
+body.kb .key.kcur,body.kb .pc.kcur{outline:3px solid #ff6b3d;outline-offset:1px}
+.ptab{display:grid;grid-template-columns:14px repeat(18,minmax(0,1fr));gap:2px}.pn{font-size:10px;color:var(--sub);text-align:center;align-self:end;line-height:1.2}.pn.rw{align-self:center}.pc{aspect-ratio:1;border:2px solid var(--line);background:var(--soft);font-size:clamp(9px,1.25vw,14px);padding:0;min-width:0}.pc.e{border-color:#b9b2a0;background:#d6d1c4;cursor:default}.pc.ok{background:var(--ok);color:#fff}
+.pc.used{background:repeating-linear-gradient(45deg,#cfc9bb 0 4px,#bdb6a6 4px 8px);color:#7d7666;cursor:not-allowed;border-color:#a39c8b}.pc.hr{box-shadow:0 0 0 2px #ff8a3d}.pc.e.hr{background:#efd9a8}.pmsg{margin:6px 0 0;color:#d9480f;font-size:13px;min-height:1em}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.pcard{display:flex;align-items:center;gap:8px;border:3px solid var(--line);background:var(--pan);box-shadow:4px 4px 0 var(--line);padding:6px 10px 6px 6px;text-align:left}
+.pcard.locked .pi svg{filter:brightness(0) opacity(.3)}.pcard.locked{opacity:.85;cursor:default}.pcard.on{background:#fff3c4;outline:3px solid #ff8a3d;outline-offset:-6px}.pcard .pi{width:56px;flex:none;aspect-ratio:1}.pcard .pi svg{width:100%;height:100%;display:block}
+.pcard .pt{display:grid;gap:1px;line-height:1.3}.pcard b{font-size:15px;font-weight:400}.pcard .pk{font-size:13px;color:#d9480f}.pcard small{font-size:11.5px;color:var(--sub)}.pcard{position:relative}.pcard.on::after{content:'あいぼう';position:absolute;top:-11px;right:8px;background:#ff8a3d;color:#fff;font-size:11px;padding:0 6px;border:2px solid var(--line)}.pdesc{display:none}
+@media(max-width:600px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin-bottom:6px}.pcard{flex-direction:column;gap:2px;padding:6px 4px;text-align:center}.pcard .pi{width:44px}.pcard small{display:none}.pcard b{font-size:12px}.pcard .pk{font-size:11px}.pdesc{display:block;margin:0 0 14px;font-size:13px}}.pc.sel{background:#ff8a3d;box-shadow:inset 0 0 0 2px #fffdf5}.ptok{width:100%;margin-top:8px}.ptok:disabled{opacity:.45}.pc.ng{background:var(--ng);color:#fff}.ptn{margin:6px 0 0;font-size:12px}
+.choices.long .ch{font-size:16px;text-align:left;padding:10px 14px;line-height:1.45}
+.ch{min-height:60px;border:3px solid var(--line);border-radius:0;background:var(--soft);font-weight:400;font-size:19px;padding:8px;box-shadow:0 4px 0 var(--line);transition:transform .08s}
+.ch:hover:not(:disabled){transform:translateY(-2px)}
+.ch:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+body.kb .kcur{outline:4px solid var(--non);outline-offset:3px;position:relative;z-index:1}
+body.kb .ch.kcur{transform:translateY(-2px)}
+.keys{margin:0;color:var(--sub);font-size:13px}
+.ch.ok{background:var(--ok);color:#fff}.ch.ng{background:var(--ng);color:#fff}
+.ch:disabled{cursor:default}
+.fb{border-radius:0;padding:10px 14px;background:var(--soft);display:none}
+.fb.show{display:block}
+.fb b{font-family:"DotGothic16",sans-serif;font-weight:400;font-size:19px;display:block}
+.go{min-height:50px;border:3px solid var(--line);border-radius:0;background:var(--ink);color:var(--bg);font-weight:400;font-size:18px;display:none}
+.go.show{display:block}
+.result{text-align:center;display:none;flex-direction:column;align-items:center;gap:8px}
+.result.show{display:flex}
+.result .go{width:min(100%,320px)}
+.go.alt{background:var(--pan);color:var(--ink)}
+.result .big{width:150px;height:150px}
+.result h2{font:400 26px/1.15 "DotGothic16",sans-serif;margin:0}
+section[hidden]{display:none}
+.lab{display:grid;gap:14px}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+h2.t{font:400 22px/1.15 "DotGothic16",sans-serif;margin:0 0 4px}
+.note{color:var(--sub);margin:0;font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.chip{border:3px solid var(--line);border-radius:0;background:var(--soft);padding:4px 2px 6px;font-weight:400;line-height:1.2;font-size:13px}
+.chip svg{width:64px;height:64px;display:block;margin:0 auto}
+.chip.sel{background:var(--ink);color:var(--bg)}
+.slots{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.slot{border:3px dashed var(--line);border-radius:0;padding:8px;text-align:center;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.slot svg{width:110px;height:110px}
+.plus{font:400 30px "DotGothic16",sans-serif}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border:3px solid var(--line);border-radius:0;background:var(--pan);font-weight:400;font-size:20px}
+.step output{font:400 22px "DotGothic16",sans-serif;min-width:1.4em}
+.bal{display:grid;gap:6px}
+.brow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-weight:400}
+.bar{height:22px;border:3px solid var(--line);border-radius:0;overflow:hidden;background:var(--soft)}
+.bar i{display:block;height:100%;transition:width .3s}
+.brow span:last-child{text-align:right;white-space:nowrap}
+.fuse{min-height:56px;border:3px solid var(--line);border-radius:0;background:var(--comp);color:#fff;font-weight:400;font-size:20px;box-shadow:0 4px 0 var(--line)}
+.frow{display:flex;gap:10px}.frow .fuse{flex:1}.lclr{min-height:56px;padding:0 16px;border:3px solid var(--line);border-radius:0;background:#fff;color:var(--line);font-size:16px;box-shadow:0 4px 0 var(--line)}.lclr:disabled{opacity:.5;cursor:not-allowed}
+.fuse:disabled{opacity:.5;cursor:not-allowed}
+.lres{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:0;padding:10px;min-height:110px}
+.lres svg{width:100px;height:100px;flex:none}
+.hint{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.hint li{background:var(--soft);border-radius:0;padding:6px 10px;display:flex;gap:8px;align-items:baseline}
+.hint li b{font-family:"DotGothic16",sans-serif;font-weight:400;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{cursor:default;border:3px solid var(--line);border-radius:0;background:var(--pan);padding:8px 10px 10px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.card svg{width:100%;max-width:120px;height:auto;aspect-ratio:1;align-self:center}
+.card.locked svg{filter:brightness(0) opacity(.25)}
+.card .nm{font-weight:400;display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+.card .nm span{font:400 18px "DotGothic16",sans-serif}
+.card p{margin:0;font-size:13px;color:var(--sub);line-height:1.45}
+.card.partner{background:var(--soft)}
+.zh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.foot{margin-top:18px;color:var(--sub);font-size:13px}
+.lunge{animation:lunge .4s steps(3)}
+.shake{animation:shake .4s steps(4)}
+.popup{animation:popup .9s steps(6)}
+@keyframes lunge{40%{transform:translate(22%,-14%)}}
+@keyframes shake{20%,60%{transform:translateX(-7%) rotate(-4deg)}40%,80%{transform:translateX(7%) rotate(4deg)}}
+@keyframes popup{0%{opacity:0;transform:translateY(10px)}25%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+@media(prefers-reduced-motion:reduce){.strip.walk,.enter,.walking{animation:none}.mon svg{animation:none}.lunge,.shake{animation:none}.popup,.popup2{animation:none}.hp i,.bar i{transition:none}}
+@media(max-width:600px){.slot{min-height:160px}.slot svg{width:84px;height:84px}.ch{font-size:17px;min-height:54px}.tag{padding:4px 8px}.hearts{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Element World <small>～元素の大冒険～</small></h1>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="title" aria-selected="true">タイトル</button>
+    <button class="tab" role="tab" data-v="adv" aria-selected="false">ぼうけん</button>
+    <button class="tab" role="tab" data-v="lab" aria-selected="false">合成ラボ</button>
+    <button class="tab" role="tab" data-v="dex" aria-selected="false">ずかん</button>
+  </nav>
+  <div class="hmenu"><button class="tab" id="hTut"><span class="wl">あそびかた</span><span class="ws">あそび方</span></button><button class="tab" id="hRes">せいせき</button><button class="tab snd" id="hSnd" aria-label="おとの設定">♪</button></div>
+</header>
+
+<section id="v-title">
+  <div class="hero">
+    <div class="bg" id="tBg"></div>
+    <div class="logo"><h2>Element World</h2><p>～元素の大冒険～</p></div>
+    <div class="lineup" id="tLine"></div><span class="tchb" id="tchB" hidden>デバッグモード</span>
+  </div>
+  <h2 class="t tsel">あいぼうをえらぶ</h2>
+  <div class="pgrid" id="tPart"></div>
+  <p class="note pdesc" id="tPDesc"></p>
+  <h2 class="t tsel">ステージをえらぶ</h2>
+  <div class="tgrid" id="tStages"></div>
+  <div class="tmenu"><button class="tbtn" id="tMode">モード：ウェイト</button><button class="tbtn" id="tRv">にがて復習</button><button class="tbtn" data-go="lab">合成ラボ</button><button class="tbtn" data-go="dex">ずかん</button><button class="tbtn" id="tTut">あそびかた</button><button class="tbtn" id="tRes">せいせき</button></div>
+</section>
+
+<section id="v-adv" hidden>
+  <div class="game">
+    <div class="arena" id="arena">
+      <div class="bg" id="bg"></div>
+      <div class="tag etag"><div class="road" id="road"></div><div class="nm"><span id="enName"></span><em id="enKind"></em></div><div class="hp"><i id="enHp"></i></div><div class="atb" title="こうげきゲージ"><i id="atb"></i></div></div>
+      <div class="mon en" id="en"></div>
+      <div class="mon pa" id="pa"></div>
+      <div class="tag ptag"><div class="nm"><span id="paName"></span></div><div class="hearts" id="hearts"></div></div>
+      <div class="pop" id="pop"></div><div class="ko bin" id="bin"></div>
+            <div class="ko" id="ko">ハートがなくなった…</div>
+    </div>
+    <div class="panel" id="qpanel">
+      <div class="qhead"><span id="qStage"></span><span id="qNum"></span></div>
+      <div class="quitbar"><button class="quit snd" id="qSnd" aria-label="おとの設定">♪ おと</button><div class="quitbar" id="quitBar" style="margin:0"><button class="quit" id="quit">やめる</button></div></div>
+      <p class="prompt" id="prompt"></p>
+      <div class="choices" id="choices"></div>
+      <div class="result" id="result"></div>
+    </div>
+    <div class="below"><div class="fb" id="fb"></div><button class="go" id="go">つぎへ</button></div>
+  </div>
+</section>
+
+<section id="v-lab" hidden>
+  <div class="lab">
+    <div class="panel">
+      <div><h2 class="t">合成ラボ</h2><p class="note">つかまえた元素を2種類まで選んで合成。<b>おたがいの「手」の合計がピッタリ同じ</b>なら化合物モンスターが生まれるよ。手の数のルールは多くの化学式を説明できる便利な考え方。でも例外もあるので、さがしてみよう。</p></div>
+      <div class="slots" id="slots"></div>
+      <div class="bal" id="bal"></div>
+      <div class="frow"><button class="fuse" id="fuse">合成！</button><button class="lclr" id="lclr">リセット</button></div>
+      <div class="lres" id="lres"><p class="note">素材を下から選んでね。たとえば H を2つ と O を1つ。</p></div>
+    </div>
+    <div class="panel">
+      <div><h2 class="t">素材（つかまえた元素）</h2><p class="note">タップでスロットに入れる／もう一度で外す</p></div>
+      <div class="chips" id="chips"></div>
+      <div><h2 class="t">未発見の物質ヒント</h2></div>
+      <ul class="hint" id="hints"></ul>
+    </div>
+  </div>
+</section>
+
+<div class="dlg" id="dlg" hidden></div>
+<section id="v-dex" hidden>
+  <div class="zh"><h2 class="t">元素モンスター</h2><span class="note" id="dexE"></span></div>
+  <p class="note">腕の本数＝結合の手（価数）。金属はよろい型、非金属はまる型（非金属のうち貴ガスは手がないおばけ型）。</p>
+  <div class="grid" id="dexEl" style="margin-top:10px"></div>
+  <div class="zh"><h2 class="t">化合物モンスター</h2><span class="note" id="dexC"></span></div>
+  <p class="note">玉と棒の形は<b>分子</b>（線の本数＝結合の手の本数）、結晶・粉の山・かたまり・宝石の形は<b>イオン結晶</b>（実物の見た目。陽イオンと陰イオンが数の比で並ぶ）、あみの形は<b>共有結合の結晶</b>。目つきが悪いのは有毒な物質。</p>
+  <div class="grid" id="dexCo"></div>
+  <div class="zh"><h2 class="t">多原子イオンモンスター</h2><span class="note" id="dexP"></span></div>
+  <div class="grid" id="dexPi"></div>
+  <div class="zh"><h2 class="t">ふしぎな物質（ルールの例外）</h2><span class="note" id="dexX"></span></div>
+  <p class="note">手の数のルールでは説明できないけれど、実際にある物質。合成ラボでさがそう。</p>
+  <div class="grid" id="dexXi"></div>
+  <div class="zh"><h2 class="t">ボスモンスター</h2><span class="note" id="dexB"></span></div>
+  <p class="note">「モル計算クエスト」からやってきたモンスター。各ステージのボスとして、なかまをおりにとじこめている。</p>
+  <div class="grid" id="dexBo"></div>
+  <div class="zh"><h2 class="t">にがてリスト</h2><span class="note" id="dexWn"></span></div>
+  <p class="note">まちがえた問題の記録です（まちがえた回数が多い順）。にがて復習で正解すると「こくふく」になります。</p>
+  <ul class="hint" id="dexW"></ul>
+  <div id="dexWb" style="margin-top:10px"></div>
+  <p class="foot">進み具合はこのブラウザに保存されます。<button class="badge" id="reset" style="margin-left:6px">はじめからやり直す</button></p>
+</section>
+</div>
+
+<script>
+{
+const INK='#1b1838';
+const E=[
+ ['H','水素',1,'non',1,1,'#5ab0ff','いちばん軽い元素。燃えると水（H₂O）になる。'],
+ ['He','ヘリウム',2,'noble',0,0,'#d1b6ff','風船を浮かせる軽い気体。とても安定していて、ほかの元素とほぼ結びつかない。'],
+ ['C','炭素',6,'non',4,0,'#7c87a3','えんぴつの芯（黒鉛）やダイヤモンドの正体。'],
+ ['N','窒素',7,'non',3,0,'#4fd1c5','空気の約78％をしめる気体。'],
+ ['O','酸素',8,'non',2,-2,'#ff6b7d','空気の約21％。ものが燃えるのを助ける。'],
+ ['Na','ナトリウム',11,'metal',1,1,'#ffb347','食塩（塩化ナトリウム）にふくまれる金属。黄色の炎色反応。'],
+ ['Mg','マグネシウム',12,'metal',2,2,'#dfe5ef','燃やすとまぶしい白い光を出す金属。'],
+ ['Al','アルミニウム',13,'metal',3,3,'#b9c6d6','1円玉やアルミ缶の材料。軽い金属。'],
+ ['S','硫黄',16,'non',2,-2,'#ffe14d','黄色い固体。火山の近くで見つかる。'],
+ ['Cl','塩素',17,'non',1,-1,'#b6e85a','黄緑色の有毒な気体。水道水やプールの消毒に使われる。'],
+ ['Ar','アルゴン',18,'noble',0,0,'#a9bcff','空気の約1％。安定しているので電球の中に入れられる。'],
+ ['K','カリウム',19,'metal',1,1,'#ff9ecf','植物の肥料に使われる。紫色の炎色反応。'],
+ ['Ca','カルシウム',20,'metal',2,2,'#f6efe0','骨や歯の成分。橙赤色の炎色反応。'],
+ ['Fe','鉄',26,'metal',2,2,'#a8836b','磁石につく身近な金属。Fe³⁺ になることもある。'],
+ ['Cu','銅',29,'metal',2,2,'#e8854a','10円玉の材料。赤っぽい色をした金属。'],
+ ['Zn','亜鉛',30,'metal',2,2,'#aeb8c6','乾電池やトタン板に使われる金属。'],
+ ['Ag','銀',47,'metal',1,1,'#eef1f6','電気を最もよく通す金属。'],
+ ['Li','リチウム',3,'metal',1,1,'#f7a6b8','いちばん軽い金属。リチウムイオン電池に使われる。赤色の炎色反応。'],
+ ['F','フッ素',9,'non',1,-1,'#d6f07a','淡い黄色の有毒な気体。歯みがき粉の「フッ素」はフッ化物（フッ化物イオン F⁻）のこと。'],
+ ['Ne','ネオン',10,'noble',0,0,'#ff9f6b','ネオンサインに使われる。電気を流すと赤橙色に光る。'],
+ ['Si','ケイ素',14,'non',4,0,'#8c9bb5','岩石や砂の主成分。半導体（コンピューターのチップ）の材料。'],
+ ['P','リン',15,'non',3,0,'#e8574f','マッチ箱の側面（赤リン）や肥料に使われる。'],
+ ['Br','臭素',35,'non',1,-1,'#b5483a','常温で液体の、ただ1つの非金属。赤褐色で強いにおい。'],
+ ['I','ヨウ素',53,'non',1,-1,'#7b5ea8','黒紫色の固体。デンプンと反応して青紫色になる（ヨウ素デンプン反応）。'],
+ ['Ba','バリウム',56,'metal',2,2,'#c9e86a','黄緑色の炎色反応。硫酸バリウムはレントゲンの造影剤。'],
+ ['Pb','鉛',82,'metal',2,2,'#6f7a8a','重くてやわらかい金属。自動車のバッテリー（鉛蓄電池）に使われる。Pb⁴⁺ になることもある。'],
+].map(([s,n,z,k,h,q,c,f])=>({s,n,z,k,h,q,c,f})).sort((a,b)=>a.z-b.z);
+const EL=Object.fromEntries(E.map(e=>[e.s,e]));
+const CP=[
+ [[['H',2]],'水素（分子）','水素原子2個が手をつないで分子になっている。'],
+ [[['O',2]],'酸素（分子）','酸素原子2個が2本ずつ手をつなぐ（二重結合）。'],
+ [[['Br',2]],'臭素（分子）','臭素原子2個が1本ずつ手をつないでいる。常温で赤褐色の液体。'],
+ [[['I',2]],'ヨウ素（分子）','ヨウ素原子2個が1本ずつ手をつないでいる。黒紫色の固体で、うがい薬にも使われる。'],
+ [[['N',2]],'窒素（分子）','窒素原子2個が3本ずつ手をつなぐ（三重結合）。'],
+ [[['Cl',2]],'塩素（分子）','塩素原子2個が1本ずつ手をつないでいる。'],
+ [[['H',2],['O',1]],'水','O の手2本に H が1つずつ。生き物に欠かせない。'],
+ [[['C',1],['O',2]],'二酸化炭素','石灰水を白くにごらせる気体。C の手4本＝O 2本×2。'],
+ [[['N',1],['H',3]],'アンモニア','鼻をさすにおい。水によくとけてアルカリ性。'],
+ [[['H',2],['O',2]],'過酸化水素','オキシドール（消毒液）の成分。H‑O‑O‑H のように O どうしも手をつなぐので、手の数はピッタリ。'],
+ [[['C',1],['H',4]],'メタン','都市ガスの主成分。燃えると CO₂ と H₂O になる。'],
+ [[['H',1],['Cl',1]],'塩化水素','水溶液は塩酸。強い酸性。'],
+ [[['H',2],['S',1]],'硫化水素','温泉のようなにおいの有毒な気体。'],
+ [[['Na',1],['Cl',1]],'塩化ナトリウム','食塩の主成分。Na⁺ と Cl⁻ が 1：1 で集まる。'],
+ [[['K',1],['Cl',1]],'塩化カリウム','減塩しょうゆなどに使われる。'],
+ [[['Mg',1],['O',1]],'酸化マグネシウム','マグネシウムが燃えてできる白い粉。'],
+ [[['Mg',1],['Cl',2]],'塩化マグネシウム','にがりの主成分。豆腐づくりに使う。'],
+ [[['Ca',1],['O',1]],'酸化カルシウム','生石灰。おかしの乾燥剤に使われる。'],
+ [[['Ca',1],['Cl',2]],'塩化カルシウム','道路の凍結防止剤（融雪剤）に使われる。Ca²⁺ に Cl⁻ が2つ。'],
+ [[['Cu',1],['O',1]],'酸化銅（Ⅱ）','銅を加熱するとできる黒い物質。Cu²⁺ と O²⁻ が 1：1。'],
+ [[['Fe',1],['S',1]],'硫化鉄（Ⅱ）','鉄と硫黄を加熱するとできる。磁石につかない。Fe²⁺ と S²⁻ が 1：1。'],
+ [[['Ag',2],['O',1]],'酸化銀','加熱すると銀と酸素に分かれる（分解）。'],
+ [[['Fe',1],['O',1]],'酸化鉄（Ⅱ）','黒色の固体。鉄を強く加熱したときなどにできる「黒さび」にふくまれる（黒さびは Fe₃O₄（四酸化三鉄）が主成分）。鉄は Fe²⁺（手2本）になっていて、O と1：1。'],
+ [[['Fe',2],['O',3]],'酸化鉄（Ⅲ）','赤さびの主成分。鉄は Fe³⁺（手3本）になっている。Fe 3本×2＝O 2本×3。'],
+ [[['Si',1],['O',2]],'二酸化ケイ素','水晶や石英、ガラスの主成分。Si と O が手をつないでどこまでも続く大きな結晶（共有結合の結晶）なので、分子ではない。SiO₂ は数の比。'],
+ [[['K',1],['I',1]],'ヨウ化カリウム','うがい薬や食塩（ヨウ素添加塩）に使われる。'],
+ [[['Ca',1],['F',2]],'フッ化カルシウム','ホタル石の主成分。Ca²⁺ に F⁻ が2つ。'],
+ [[['Al',2],['O',3]],'酸化アルミニウム','アルミの表面を守る膜。Al 3本×2＝O 2本×3＝6本。'],
+].map(([r,n,d])=>({r,n,d,id:r.map(([s,k])=>s+(k>1?k:'')).join('')}));
+const CPI=Object.fromEntries(CP.map(c=>[c.id,c]));
+/* real substances the simple "hands" rule cannot explain */
+const EX=[
+ [[['C',1],['O',1]],'一酸化炭素','炭が不完全燃焼するとできる、無色・無臭の有毒な気体。C の手は4本のはずなのに O 1個とくっつく。高校では、三重結合のうち1本を O が電子を2個とも出す「配位結合」として学ぶ。'],
+ [[['N',1],['O',1]],'一酸化窒素','エンジンや雷の高温で空気中の N₂ と O₂ からできる気体。電子が1つあまった（手が1本あまった）ままでも存在する、反応しやすい物質。'],
+ [[['N',1],['O',2]],'二酸化窒素','NO が空気中の酸素とむすびついてできる赤褐色の有毒な気体。NO と同じく、電子が1つあまったまま存在する。'],
+].map(([r,n,d])=>({r,n,d,id:r.map(([s,k])=>s+(k>1?k:'')).join('')}));
+/* ozone: three O atoms, a bent molecule the simple hand rule cannot explain */
+EX.push({r:[['O',3]],n:'オゾン',d:'うすい青色で特有のにおいがある気体。上空のオゾン層が太陽の紫外線をさえぎっている。O の手は2本なのに3個がつながる（高校で習う「配位結合」がかかわる）。',id:'O3',
+  lay:{at:['O','O','O'],pos:[[24,19,8.5],[10,32,7.5],[38,32,7.5]],bonds:[[0,1],[0,2]],face:0}});
+const EXI=Object.fromEntries(EX.map(c=>[c.id,c]));
+/* hands match AND commonly seen: named in the lab, not in the dex */
+const KNOWN={Na2O:['酸化ナトリウム'],K2O:['酸化カリウム'],ZnO:['酸化亜鉛','日焼け止めや白い絵の具に使われる。'],Fe3O4:['四酸化三鉄','黒さびの主成分。鉄を強く加熱したときや、鉄が燃えたときにできる黒い物質。磁石につく。Fe²⁺ と Fe³⁺ が1：2でまざっているので、手の数ルールだけでは説明しにくい。'],Cu2O:['酸化銅（Ⅰ）','赤色の固体。'],
+ SO2:['二酸化硫黄','硫黄が燃えるとできる刺激臭の気体。S が手4本になっている。'],SO3:['三酸化硫黄','硫酸の原料。S が手6本になっている。'],CS2:['二硫化炭素','液体の溶媒として使われる。'],CCl4:['四塩化炭素','C の手4本に Cl が1つずつ。'],
+ Na2S:['硫化ナトリウム'],K2S:['硫化カリウム'],ZnS:['硫化亜鉛','夜光塗料などに使われる。'],CuS:['硫化銅（Ⅱ）','黒色の固体。'],Cu2S:['硫化銅（Ⅰ）','銅と硫黄を加熱するとできる黒い物質。'],Ag2S:['硫化銀','銀が黒く変色するときの正体。'],Al2S3:['硫化アルミニウム'],MgS:['硫化マグネシウム'],CaS:['硫化カルシウム'],
+ FeCl2:['塩化鉄（Ⅱ）'],FeCl3:['塩化鉄（Ⅲ）','黄褐色。プリント基板の加工に使われる。'],CuCl:['塩化銅（Ⅰ）'],CuCl2:['塩化銅（Ⅱ）','水溶液は青緑色。電気分解の実験で使う。'],ZnCl2:['塩化亜鉛'],AgCl:['塩化銀','水にとけにくい白い沈殿。光に当たると黒くなる。'],AlCl3:['塩化アルミニウム'],
+ Mg3N2:['窒化マグネシウム','マグネシウムを空気中で燃やすと少しできる。'],
+ HF:['フッ化水素','水溶液はガラスをとかす。'],HBr:['臭化水素'],HI:['ヨウ化水素'],NaF:['フッ化ナトリウム','歯みがき粉に入っている「フッ素」の正体。'],LiCl:['塩化リチウム','赤色の炎色反応の実験に使う。'],Li2O:['酸化リチウム'],
+ NaBr:['臭化ナトリウム'],KBr:['臭化カリウム'],NaI:['ヨウ化ナトリウム'],AgBr:['臭化銀','光に当たると黒くなるので、昔の写真フィルムに使われた。'],AgI:['ヨウ化銀','人工的に雨をふらせるときの「雲の種」に使われる。'],
+ BaO:['酸化バリウム'],BaCl2:['塩化バリウム','黄緑色の炎色反応の実験に使う。'],PbO:['酸化鉛（Ⅱ）'],PbO2:['酸化鉛（Ⅳ）','鉛蓄電池の正極に使われる。Pb が手4本になっている。'],PbCl2:['塩化鉛（Ⅱ）','水に少ししかとけない白い沈殿。'],PbS:['硫化鉛（Ⅱ）','黒色。方鉛鉱という鉱石の主成分。'],
+ PCl3:['三塩化リン'],PCl5:['五塩化リン','P が手5本になっている。'],SiCl4:['四塩化ケイ素'],SiC:['炭化ケイ素','とてもかたく、紙やすりの研磨剤に使われる。'],CF4:['四フッ化炭素'],PH3:['ホスフィン','有毒な気体。'],SiH4:['シラン','半導体の原料になる気体。']};
+/* id of a 2-element combination in formula order (metal / H / C ... first, as written) */
+const ORD=['Li','Na','K','Mg','Ca','Ba','Al','Zn','Fe','Cu','Ag','Pb','Si','C','P','N','H','S','O','F','Cl','Br','I'];
+const comboId=(a,na,b,nb)=>{let x=[[a,na],[b,nb]];if(ORD.indexOf(a)>ORD.indexOf(b))x.reverse();return x.map(([s,k])=>s+(k>1?k:'')).join('')};
+const findCP=(a,na,b,nb)=>CP.concat(EX).find(c=>c.r.length===2&&c.r.every(([s,k])=>(s===a&&k===na)||(s===b&&k===nb)));
+/* ---------- polyatomic ions (advanced stage) ---------- */
+const PI=[
+ {id:'OH',f:'OH',q:-1,n:'水酸化物イオン',r:[['O',1],['H',1]],d:'水酸化ナトリウムなどにふくまれる。水溶液をアルカリ性にするもと。'},
+ {id:'NH4',f:'NH₄',q:1,n:'アンモニウムイオン',r:[['N',1],['H',4]],d:'アンモニア NH₃ が H⁺ を受け取ってできる。多原子イオンでは数少ない陽イオン。'},
+ {id:'SO4',f:'SO₄',q:-2,n:'硫酸イオン',r:[['S',1],['O',4]],d:'硫酸や硫酸銅（Ⅱ）にふくまれる。'},
+ {id:'CO3',f:'CO₃',q:-2,n:'炭酸イオン',r:[['C',1],['O',3]],d:'炭酸カルシウム（石灰石・貝がら）にふくまれる。'},
+ {id:'NO3',f:'NO₃',q:-1,n:'硝酸イオン',r:[['N',1],['O',3]],d:'硝酸や硝酸銀にふくまれる。'},
+ {id:'HCO3',f:'HCO₃',q:-1,n:'炭酸水素イオン',r:[['C',1],['H',1],['O',3]],d:'炭酸水素ナトリウム（重曹）にふくまれる。'},
+ {id:'PO4',f:'PO₄',q:-3,n:'リン酸イオン',r:[['P',1],['O',4]],d:'リン酸カルシウム（骨や歯の成分）などにふくまれる。'},
+ {id:'CH3COO',f:'CH₃COO',q:-1,n:'酢酸イオン',r:[['C',2],['H',3],['O',2]],d:'お酢の酸味のもと・酢酸 CH₃COOH から H⁺ がとれてできる。',
+  lay:{at:['C','C','O','O','H','H','H'],pos:[[15,26,7],[29,26,7],[39,15,6],[39,37,6],[5,19,4],[5,33,4],[13,13,4]],bonds:[[0,1],[1,2],[1,3],[0,4],[0,5],[0,6]],face:1}},
+ {id:'H3O',f:'H₃O',q:1,n:'オキソニウムイオン',r:[['O',1],['H',3]],d:'水 H₂O に H⁺ がくっついたもの。酸の水溶液の中にある。'},
+];
+const PII=Object.fromEntries(PI.map(p=>[p.id,p]));
+/* [formula part, charge, name, polyatomic?] */
+const CAT={Na:['Na',1,'ナトリウムイオン'],K:['K',1,'カリウムイオン'],Ca:['Ca',2,'カルシウムイオン'],Mg:['Mg',2,'マグネシウムイオン'],Cu:['Cu',2,'銅（Ⅱ）イオン'],Ag:['Ag',1,'銀イオン'],Al:['Al',3,'アルミニウムイオン'],Li:['Li',1,'リチウムイオン'],Ba:['Ba',2,'バリウムイオン'],NH4:['NH₄',1,'アンモニウムイオン',1],H:['H',1,'水素イオン']};
+const AN={OH:['OH',-1,'水酸化物イオン',1],CO3:['CO₃',-2,'炭酸イオン',1],HCO3:['HCO₃',-1,'炭酸水素イオン',1],SO4:['SO₄',-2,'硫酸イオン',1],NO3:['NO₃',-1,'硝酸イオン',1],Cl:['Cl',-1,'塩化物イオン'],PO4:['PO₄',-3,'リン酸イオン',1],CH3COO:['CH₃COO',-1,'酢酸イオン',1,1]};
+const PC=[['Na','OH','水酸化ナトリウム'],['Ca','OH','水酸化カルシウム'],['Mg','OH','水酸化マグネシウム'],['Al','OH','水酸化アルミニウム'],['Ca','CO3','炭酸カルシウム'],['Na','CO3','炭酸ナトリウム'],['Na','HCO3','炭酸水素ナトリウム'],['Cu','SO4','硫酸銅（Ⅱ）'],['Al','SO4','硫酸アルミニウム'],['Ag','NO3','硝酸銀'],['K','NO3','硝酸カリウム'],['NH4','Cl','塩化アンモニウム'],['NH4','SO4','硫酸アンモニウム'],['H','SO4','硫酸'],['H','NO3','硝酸'],['Ba','SO4','硫酸バリウム'],['Ba','OH','水酸化バリウム'],['Li','OH','水酸化リチウム'],['Ca','PO4','リン酸カルシウム'],['H','PO4','リン酸'],['Na','CH3COO','酢酸ナトリウム'],['H','CH3COO','酢酸'],['NH4','NO3','硝酸アンモニウム']];
+/* ---------- 化学反応の魔界: molecules (atom counting) and reactions (coefficients / numbers of particles) ---------- */
+const MOLS={H2:'水素',O2:'酸素',N2:'窒素',Cl2:'塩素',H2O:'水',CO2:'二酸化炭素',CO:'一酸化炭素',NH3:'アンモニア',CH4:'メタン',HCl:'塩化水素',H2O2:'過酸化水素',C3H8:'プロパン',H2SO4:'硫酸'};
+const RX=[
+ {id:'h2o',n:'水素の燃焼',L:[[2,'H2'],[1,'O2']],R:[[2,'H2O']],d:'水素が燃えると水ができる。二酸化炭素を出さないエネルギーとして注目されている。'},
+ {id:'co2',n:'炭素の燃焼',L:[[1,'C'],[1,'O2']],R:[[1,'CO2']],d:'炭（炭素）が燃えると二酸化炭素ができる。'},
+ {id:'co',n:'一酸化炭素の燃焼',L:[[2,'CO'],[1,'O2']],R:[[2,'CO2']],d:'有毒な一酸化炭素も、燃えると二酸化炭素になる。'},
+ {id:'mgo',n:'マグネシウムの燃焼',L:[[2,'Mg'],[1,'O2']],R:[[2,'MgO']],d:'マグネシウムは強い光を出して燃え、白い酸化マグネシウムになる。'},
+ {id:'cuo',n:'銅の酸化',L:[[2,'Cu'],[1,'O2']],R:[[2,'CuO']],d:'銅を加熱すると、空気中の酸素と結びついて黒い酸化銅（Ⅱ）になる。'},
+ {id:'al',n:'アルミニウムの燃焼',L:[[4,'Al'],[3,'O2']],R:[[2,'Al2O3']],d:'アルミニウムが酸素と結びつくと酸化アルミニウムになる。表面のうすい膜がさびを防ぐ。'},
+ {id:'ag2o',n:'酸化銀の分解',L:[[2,'Ag2O']],R:[[4,'Ag'],[1,'O2']],d:'黒い酸化銀を加熱すると、銀と酸素に分かれる（熱分解）。'},
+ {id:'nahco3',n:'炭酸水素ナトリウムの分解',L:[[2,'NaHCO3']],R:[[1,'Na2CO3'],[1,'H2O'],[1,'CO2']],d:'ベーキングパウダーの成分。加熱すると二酸化炭素が出て、ケーキがふくらむ。'},
+ {id:'elec',n:'水の電気分解',L:[[2,'H2O']],R:[[2,'H2'],[1,'O2']],d:'水に電流を流すと、陰極から水素、陽極から酸素が 2：1 の体積で発生する。'},
+ {id:'h2o2',n:'過酸化水素の分解',L:[[2,'H2O2']],R:[[2,'H2O'],[1,'O2']],d:'オキシドール（過酸化水素水）に二酸化マンガンを加えると、酸素が発生する。'},
+ {id:'ch4',n:'メタンの燃焼',L:[[1,'CH4'],[2,'O2']],R:[[1,'CO2'],[2,'H2O']],d:'都市ガスの主成分メタンが燃えると、二酸化炭素と水ができる。'},
+ {id:'c3h8',n:'プロパンの燃焼',L:[[1,'C3H8'],[5,'O2']],R:[[3,'CO2'],[4,'H2O']],d:'LPガス（プロパンガス）の主成分。燃えると二酸化炭素と水ができる。'},
+ {id:'nh3',n:'アンモニアの合成',L:[[1,'N2'],[3,'H2']],R:[[2,'NH3']],d:'空気中の窒素と水素からアンモニアをつくる。肥料づくりに欠かせない反応。'},
+ {id:'nacl',n:'ナトリウムと塩素の反応',L:[[2,'Na'],[1,'Cl2']],R:[[2,'NaCl']],d:'ナトリウムと塩素がはげしく反応して、食塩（塩化ナトリウム）ができる。'},
+ {id:'hcl',n:'水素と塩素の反応',L:[[1,'H2'],[1,'Cl2']],R:[[2,'HCl']],d:'水素と塩素から塩化水素ができる。水にとかしたものが塩酸。'},
+ {id:'zn',n:'亜鉛と塩酸の反応',L:[[1,'Zn'],[2,'HCl']],R:[[1,'ZnCl2'],[1,'H2']],d:'亜鉛に塩酸を加えると、水素が発生する。'},
+ {id:'mghcl',n:'マグネシウムと塩酸の反応',L:[[1,'Mg'],[2,'HCl']],R:[[1,'MgCl2'],[1,'H2']],d:'マグネシウムに塩酸を加えると、あわを出して水素が発生する。'},
+ {id:'caco3',n:'石灰石と塩酸の反応',L:[[1,'CaCO3'],[2,'HCl']],R:[[1,'CaCl2'],[1,'H2O'],[1,'CO2']],d:'石灰石（炭酸カルシウム）に塩酸を加えると、二酸化炭素が発生する。'},
+ {id:'neut',n:'硫酸と水酸化ナトリウムの中和',L:[[1,'H2SO4'],[2,'NaOH']],R:[[1,'Na2SO4'],[2,'H2O']],d:'酸とアルカリがたがいの性質を打ち消しあう中和。塩（えん）と水ができる。'},
+ {id:'red',n:'酸化銅の還元',L:[[2,'CuO'],[1,'C']],R:[[2,'Cu'],[1,'CO2']],d:'酸化銅（Ⅱ）と炭素を加熱すると、炭素が酸素をうばって銅がもどる（還元）。'},
+];
+const RXI=Object.fromEntries(RX.map(r=>[r.id,r]));
+const atomsOf=f=>[...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m=>[m[1],+(m[2]||1)]);
+const fsub=f=>f.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const cntOK=f=>!!MOLS[f]||/^[A-Z][a-z]?$/.test(f);   /* only molecules and single atoms are counted as "個" (no ionic compounds) */
+const hasCo=r=>[...r.L,...r.R].some(a=>a[0]>1);   /* C + O2 -> CO2 has no coefficient to ask */
+const rxMols=r=>[...r.L,...r.R].map(x=>x[1]).filter(f=>MOLS[f]);
+/* monsters of this stage: substances that react or are made, already known from other stages (elements, compounds, CO) */
+const HKEY=f=>EL[f]?'e:'+f:(c=>c?'c:'+c.id:(x=>x?'x:'+x.id:null)(EX.find(c=>fml(c.r)===fsub(f))))(CP.find(c=>fml(c.r)===fsub(f)));
+let HP=null;const hpool=()=>HP||(HP=[...new Set(RX.flatMap(r=>[...r.L,...r.R].map(a=>HKEY(a[1])).filter(Boolean)))]);
+const hForm=k=>[...RX.flatMap(r=>[...r.L,...r.R].map(a=>a[1]))].find(f=>HKEY(f)===k);
+function eqH(r,bi=-1){let i=0;const side=a=>a.map(([c,f])=>`<span class="tm">${i++===bi?'<b class="bx">□</b>':c>1?c:''}${fsub(f)}</span>`).join(' ＋ ');const l=side(r.L);return `<span class="eqn">${l} <span class="tm">→</span> ${side(r.R)}</span>`}
+const HLAB={a:'原子の数',b:'化学反応式の係数',c:'粒の数'};
+const HFMT=boss=>boss?(perk('Na')?['choice','pad','choice','pad','choice','pad']:['choice','pad','pad','choice','pad','pad','choice','pad','pad']):['choice','choice','pad','pad'];
+const HTP=(boss,nd)=>boss?[...(perk('Na')?'aabbcc':'aaabbbccc')]:Array(4).fill('abc'[nd]);
+function HQ(x,pad){const t=x[0],id=x.slice(2);let p,ans,ex,w=[];
+  if(t==='a'){const f=id,at=atomsOf(f),tot=at.reduce((s,a)=>s+a[1],0),n=2+R(4),all=at.length>1&&R(2)===0,[el,k]=all?[null,tot]:pick(at);ans=n*k;
+    p=`<b>${n}個</b>の ${fsub(f)}（${MOLS[f]}）に、${all?'原子は<b>全部で</b>':`<b>${el}原子</b>は`}何個ある？`;
+    ex=`${fsub(f)} 1個の中には ${at.map(([e,c])=>`${e}原子が${c}個`).join('、')}${at.length>1?`（合計${tot}個）`:''}。${all?'':`${el}原子は1個の中に${k}個。`}それが${n}個あるので、${k}×${n}＝${ans}個。`;
+    w=[k,n+k,all?n*k-n:n*tot,tot,ans+n,ans-1,ans+1,ans+2]}
+  else if(t==='b'){const r=RXI[id],all=[...r.L,...r.R],ix=all.map((a,i)=>a[0]>1?i:-1).filter(i=>i>=0),bi=pick(ix);ans=all[bi][0];
+    const cs=a=>{const m={};a.forEach(([c,f])=>atomsOf(f).forEach(([e,k])=>m[e]=(m[e]||0)+c*k));return m},l=cs(r.L),rr=cs(r.R);
+    p=`化学反応式の <b class="bx">□</b> に入る数は？（${r.n}）${eqH(r,bi)}`;
+    ex=`□＝${ans}。${eqH(r)}左右で原子の数をくらべると、${Object.keys(l).map(e=>`${e}原子 ${l[e]}個＝${rr[e]}個`).join('、')} で、ぴったりそろう。（係数が1のときは書かない）`;
+    w=[1,ans+1,ans-1,ans*2,2,3,4,5]}
+  else{const r=RXI[id],sp=[...r.L.map(a=>[...a,0]),...r.R.map(a=>[...a,1])].filter(a=>cntOK(a[1])),[A,B2]=shuf(sp),m=2+R(4),na=A[0]*m,nb=B2[0]*m,a=fsub(A[1]),b=fsub(B2[1]);ans=nb;
+    p=`${eqH(r)}${!A[2]&&!B2[2]?`<b>${na}個</b>の ${a} と反応する ${b} は何個？`:!A[2]?`<b>${na}個</b>の ${a} が反応すると、${b} は何個できる？`:!B2[2]?`${a} を <b>${na}個</b>つくるには、${b} は何個必要？`:`${a} が <b>${na}個</b>できるとき、${b} は何個できる？`}`;
+    ex=`${eqH(r)}係数の比は、反応する粒の数の比。${a} ： ${b} ＝ ${A[0]} ： ${B2[0]}。${A[0]===1&&B2[0]===1?`だから ${a} が ${na}個なら ${b} も ${nb}個。`:`${a} の ${na}個は ${A[0]}個の${m}倍なので、${b} も ${B2[0]}個の${m}倍で ${nb}個。`}`;
+    w=[na,na*B2[0],nb+B2[0],nb*2,nb-1,nb+1,m]}
+  w=w.filter(v=>v>0&&v!==ans);
+  if(pad)return{p,ans:String(ans),keys:[...'1234567890'],ex,letters:0,alt:[],num:1};
+  return mk(p,String(ans),w.map(String),ex)}
+const ST=[
+ {id:'forest',n:'元素の森',d:'元素記号と名前',need:0},
+ {id:'cave',n:'イオンの洞窟',d:'元素のイオンの化学式',need:4},
+ {id:'tower',n:'化学式の塔',d:'物質の化学式',need:8},
+ {id:'ruins',n:'多原子イオンの遺跡',d:'上級：多原子イオンと化合物',need:16},
+ {id:'hell',n:'化学反応の魔界',d:'ラスト：原子の数・係数・粒の数',need:999},
+];
+const SUB={2:'₂',3:'₃',4:'₄',5:'₅'},SUP={2:'²',3:'³',4:'⁴'};
+const fml=r=>r.map(([s,k])=>s+(k>1?SUB[k]:'')).join('');
+const ion=(s,q)=>s+(Math.abs(q)>1?SUP[Math.abs(q)]:'')+(q>0?'⁺':'⁻');
+const kindJ={metal:'金属',non:'非金属',noble:'貴ガス（非金属）',comp:'化合物',pion:'多原子イオン',ex:'ふしぎな物質'};
+/* other valid hands / ions, never used as wrong choices */
+const ALTH={Fe:[3],Cu:[1],S:[4,6],P:[5],Pb:[4]},ALTQ={Fe:[3],Cu:[1],H:[-1],Pb:[4]};
+/* these other hand counts are only used with these partners */
+const ALTW={S:['O'],P:['Cl'],Pb:['O']};
+const hs=(e,o)=>[e.h,...(ALTH[e.s]||[]).filter(()=>!o||!ALTW[e.s]||ALTW[e.s].includes(o.s))];
+const REAL=['KI₃','SiO','PbO₂','Pb₃O₄','CaF','H₂O₂','CO','Cu₂O','FeO','Fe₃O₄','Fe₂O₃','FeS₂','MgO₂','Na₂O₂','CaO₂','SO₂','SO₃','NO','NO₂','N₂O','CuCl','FeCl₃','H₂S₂','K₂O','KO₂','Ag₂O₂','C₂H₆','C₂H₄','N₂H₄','CS₂'];
+const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+let uid=0;
+
+/* ---------- pixel sprites ---------- */
+const GL={L:['100','100','100','100','111'],i:['1','0','1','1','1'],P:['110','101','110','100','100'],B:['110','101','110','101','110'],b:['100','100','110','101','110'],I:['111','010','010','010','111'],'?':['111','001','010','000','010'],H:['101','101','111','101','101'],e:['000','011','111','100','011'],C:['011','100','100','100','011'],N:['1001','1101','1011','1001','1001'],O:['010','101','101','101','010'],a:['000','110','011','101','111'],M:['10001','11011','10101','10001','10001'],g:['011','101','011','001','110'],A:['010','101','111','101','101'],l:['110','010','010','010','111'],S:['011','100','010','001','110'],r:['000','101','110','100','100'],K:['101','101','110','101','101'],F:['111','100','110','100','100'],u:['000','101','101','101','011'],Z:['111','001','010','100','111'],n:['000','110','101','101','101']};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill(null));
+const put=(g,x,y,c)=>{x=Math.round(x);y=Math.round(y);if(y>=0&&y<g.length&&x>=0&&x<g[0].length)g[y][x]=c};
+function outline(g){const H=g.length,W=g[0].length,o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!g[y][x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>g[y+b]&&g[y+b][x+a]))o.push([x,y]);o.forEach(([x,y])=>g[y][x]=INK)}
+function glyph(g,str,cx,y0){const cs=[...str].map(c=>GL[c]),w=cs.reduce((s,c)=>s+c[0].length+1,-1);let x0=Math.round(cx-w/2);const on=[];
+  cs.forEach(c=>{c.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')on.push([x0+x,y0+y])}));x0+=c[0].length+1});
+  on.forEach(([x,y])=>put(g,x+1,y+1,INK));on.forEach(([x,y])=>put(g,x,y,'#ffffff'))}
+function emit(g,pre=''){let r='';g.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];let k=x;while(k<row.length&&row[k]===c)k++;if(c)r+=`<rect x="${x}" y="${y}" width="${k-x}" height="1" fill="${c}"/>`;x=k}});
+  return `<svg viewBox="0 0 ${g[0].length} ${g.length}" shape-rendering="crispEdges" aria-hidden="true">${pre}${r}</svg>`}
+const shadow=(cx,y,rx)=>`<rect x="${cx-rx}" y="${y}" width="${rx*2}" height="1" fill="${INK}" opacity=".22"/><rect x="${cx-rx+2}" y="${y+1}" width="${rx*2-4}" height="1" fill="${INK}" opacity=".22"/>`;
+function elSVG(e){
+  const g=grid(32,32),cx=16,cy=17,dk=mix(e.c,INK,.3),lt=mix(e.c,'#ffffff',.6);
+  const A={0:[],1:[0],2:[180,0],3:[180,0,270],4:[215,325,145,35]}[e.h];
+  A.forEach(a=>{const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);for(let t=8;t<=12;t+=.5)put(g,cx+c*t,cy+s*t,e.c);const hX=Math.round(cx+c*13),hY=Math.round(cy+s*13);[[0,0],[-1,0],[0,-1],[-1,-1]].forEach(([a,b])=>put(g,hX+a,hY+b,e.c))});
+  const inside=(x,y)=>{const X=x+.5,Y=y+.5;
+    if(e.k==='metal'){const dx=Math.max(8-x,x-23,0),dy=Math.max(10-y,y-24,0);return x>=6&&x<=25&&y>=8&&y<=26&&dx*dx+dy*dy<=4}
+    if(e.k==='noble')return(y<=16&&((X-16)/10)**2+((Y-16)/9.5)**2<=1)||(x>=6&&x<=25&&y>16&&y<=25-((x>>1)%2));
+    return((X-16)/10.5)**2+((Y-17.5)/9.5)**2<=1};
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++)if(inside(x,y))g[y][x]=(x-16)*.6+(y-17)>5?dk:(x-11)**2+(y-12)**2<=2?lt:e.c;
+  outline(g);
+  const EYE=['WWW','WWK','WKK','WKK'],light=hx(e.c).reduce((t,v)=>t+v,0)>600;
+  if(e.k==='noble'){for(let x=12;x<=19;x++){put(g,x,2,'#ffe066');put(g,x,4,'#ffe066')}put(g,11,3,'#ffe066');put(g,20,3,'#ffe066')}
+  const tox=TOXE.has(e.s);
+  [10,20].forEach(x0=>{if(light)for(let y=-1;y<=4;y++)for(let x=-1;x<=3;x++)put(g,x0+x,11+y,INK);EYE.forEach((r,y)=>[...r].forEach((c,x)=>put(g,x0+x,11+y,tox&&y===0?INK:c==='W'?'#ffffff':'#111111')))});
+  if(tox){[[9,8],[10,8],[10,9],[11,9],[12,9],[12,10],[23,8],[22,8],[22,9],[21,9],[20,9],[20,10]].forEach(([x,y])=>put(g,x,y,INK))}
+  [[7,15],[8,15],[7,16],[8,16],[23,15],[24,15],[23,16],[24,16]].forEach(([x,y])=>put(g,x,y,'#e86a8a'));
+  for(let x=14;x<=18;x++)put(g,x,17,'#3a0d1f');put(g,15,18,'#3a0d1f');put(g,17,18,'#3a0d1f');
+  glyph(g,e.s,16,20);
+  return emit(g,shadow(16,e.k==='noble'?29:28,e.k==='noble'?6:9));
+}
+/* ---------- compound looks: bond type (molecule / ionic crystal / covalent network) + properties ---------- */
+const TOXE=new Set(['F','Cl','Br','Pb']);
+const WH='#ffffff';
+const LOOK={H2:{st:'g',acc:['float']},O2:{st:'g',acc:['flame']},N2:{st:'g',acc:['float']},Cl2:{st:'g',tox:1,acc:['stink'],sc:'#b6e85a'},
+ Br2:{st:'l',tox:1,acc:['drip','stink'],dc:'#b5483a',sc:'#c9705f'},I2:{st:'s',acc:['sparkle']},H2O:{st:'l',acc:['drop']},H2O2:{st:'l',acc:['bubbles']},
+ CO2:{st:'g',acc:['bubbles']},NH3:{st:'g',tox:1,acc:['stink']},CH4:{st:'g',acc:['flame']},HCl:{st:'g',tox:1,acc:['stink']},H2S:{st:'g',tox:1,acc:['stink'],sc:'#d8c23a'},
+ CO:{st:'g',tox:1,acc:['float']},NO:{st:'g',tox:1,acc:['float']},NO2:{st:'g',tox:1,acc:['stink'],sc:'#c0603a'},O3:{st:'g',tox:1,acc:['stink'],sc:'#9fd0ff'},
+ NaCl:{col:'#f4f1e8'},KCl:{col:'#f4f1e8'},MgO:{col:'#f4f1e8'},MgCl2:{col:'#eef3f2'},CaO:{col:'#ebe6da'},CaCl2:{col:'#eef3f2'},Al2O3:{col:'#e7eef8'},KI:{col:'#f4f1e8'},CaF2:{col:'#cdb6ff'},
+ CuO:{col:'#26262e'},FeS:{col:'#33333a'},Ag2O:{col:'#3b2c26'},Fe2O3:{col:'#a13f26'},FeO:{col:'#2c2c33'}};
+/* bond order between the atoms of a molecule (drawn as 1-3 lines) */
+const BO={O2:2,N2:3,CO2:2,CO:3,NO:2};
+/* small pixel shapes with their own outline */
+function blob(g,pts){const k=new Set(pts.map(([x,y])=>x+','+y));
+  pts.forEach(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b;if(!k.has(X+','+Y)&&g[Y]&&g[Y][X]===null)put(g,X,Y,INK)}));
+  pts.forEach(([x,y,c])=>put(g,x,y,c))}
+const shape=(rows,x0,y0,pal)=>{const o=[];rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(pal[ch])o.push([x0+x,y0+y,pal[ch]])}));return o};
+function accs(g,L){(L.acc||[]).forEach(a=>{
+  if(a==='drop'||a==='drip'){const c=L.dc||'#5ab0ff',[x,y]=a==='drop'?[38,3]:[22,39];blob(g,shape(['..1..','.121.','12211','12111','.111.'],x,y,{1:c,2:mix(c,WH,.7)}))}
+  if(a==='bubbles')[[39,4,2],[43,10,1.5],[37,11,1]].forEach(([cx,cy,r])=>{const o=[];for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const d=Math.hypot(x,y);if(d<=r+.5)o.push([cx+x,cy+y,d>r-.6?'#7cc8f0':(x<0&&y<0?WH:'#d8f2ff')])}blob(g,o)});
+  if(a==='flame')blob(g,shape(['..1..','.121.','.121.','12221','12321','.111.'],39,3,{1:'#ff6b3d',2:'#ffb347',3:'#fff1a8'}));
+  if(a==='stink'){const c=L.sc||'#9bbd3c';[[3,4],[7,2],[40,4]].forEach(([x0,y0])=>{for(let y=0;y<9;y++)put(g,x0+((y>>1)%2),y0+y,c)})}
+  if(a==='sparkle')[[40,6],[6,8]].forEach(([x,y],i)=>{const o=[[x,y,'#ffffff']];for(let k=1;k<=(i?1:2);k++)o.push([x+k,y,'#fff1a8'],[x-k,y,'#fff1a8'],[x,y+k,'#fff1a8'],[x,y-k,'#fff1a8']);o.forEach(([a,b,c])=>put(g,a,b,c))});
+  if(a==='float')[[4,40],[9,42],[38,41]].forEach(([x,y])=>blob(g,shape(['.11.','1111'],x,y,{1:'#eef8ff'})));
+})}
+/* the face shared by molecules and crystals; tox = mean-looking eyes */
+function face(g,X,Y,tox,back,bc){const bw=bc&&hx(bc).reduce((t,v)=>t+v,0)<330?mix(bc,WH,.6):INK;const E=['WWW','WWK','WKK','WKK'];
+  [X-5,X+2].forEach(x0=>{if(back)for(let y=-1;y<=4;y++)for(let x=-1;x<=3;x++)put(g,x0+x,Y-7+y,INK);E.forEach((r,y)=>[...r].forEach((c,x)=>put(g,x0+x,Y-7+y,tox&&y===0?INK:c==='W'?'#ffffff':'#111111')))});
+  if(tox)[[X-6,Y-10],[X-5,Y-10],[X-5,Y-9],[X-4,Y-9],[X-3,Y-9],[X-3,Y-8],[X+5,Y-10],[X+4,Y-10],[X+4,Y-9],[X+3,Y-9],[X+2,Y-9],[X+2,Y-8]].forEach(([x,y])=>put(g,x,y,bw));
+  [[X-7,Y-4],[X-7,Y-3],[X+6,Y-4],[X+6,Y-3]].forEach(([x,y])=>put(g,x,y,'#e86a8a'));for(let x=-2;x<=2;x++)put(g,X+x-1,Y-2,'#3a0d1f');put(g,X-2,Y-1,'#3a0d1f');put(g,X,Y-1,'#3a0d1f')}
+const gshadow=()=>`<rect x="19" y="45" width="10" height="1" fill="${INK}" opacity=".12"/>`;
+/* ionic crystal: a block in the substance's color, with + and − ions in the right ratio */
+function crySVG(c,L){
+  const m=c.r.find(([x])=>EL[x].k==='metal'),a=c.r.find(x=>x!==m),nm=m[1],na=a[1],n=nm+na;
+  const body=L.col,cc=EL[m[0]].c,ac=EL[a[0]].c,top=mix(body,WH,.45),side=mix(body,INK,.3);
+  const seq=[];for(let i=0;i<n;i++)seq.push(Math.floor((i+1)*nm/n)>Math.floor(i*nm/n)?'c':'a');
+  const x0=8,y0=16,W=30,H=26,d=6,T=6,typ=(col,row)=>seq[((row*(n===2?1:2)+col)%n+n)%n];
+  const g=grid(48,48);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)put(g,x0+x,y0+y,body);
+  for(let s=1;s<=d;s++){for(let x=0;x<W;x++)put(g,x0+x+s,y0-s,top);for(let y=0;y<H;y++)put(g,x0+W-1+s,y0+y-s,side)}
+  outline(g);
+  const X=x0+W/2,Y=y0+H/2+4;
+  const ball=(px,py,r,col)=>{for(let y=Math.floor(py-r-1);y<=py+r+1;y++)for(let x=Math.floor(px-r-1);x<=px+r+1;x++){const q=Math.hypot(x+.5-px,y+.5-py);if(q<=r)put(g,x,y,(x+.5-px)+(y+.5-py)<-r*.5?mix(col,WH,.5):col);else if(q<=r+.9)put(g,x,y,mix(col,INK,.55))}};
+  for(let row=0;row<5;row++)for(let col=0;col<5;col++){const px=x0+3+col*T,py=y0+3+row*5.4;
+    if(px>X-10&&px<X+9&&py>Y-11&&py<Y+2)continue;
+    const t=typ(col,row);ball(px,py,t==='c'?1.6:2.4,t==='c'?cc:ac)}
+  for(let col=0;col<5;col++){const t=typ(col,-1);ball(x0+4+col*T+3,y0-3,t==='c'?1.1:1.6,mix(t==='c'?cc:ac,WH,.3))}
+  face(g,X,Y,L.tox,0,body);if(SHP[c.id]==='wet')wetDrops(g);accX(g,c.id,-35);
+  return emit(g,shadow(24,44,14));
+}
+/* how each ionic substance really looks, and the item it carries */
+const SHP={NaCl:'cube',KCl:'cube',KI:'cube',CaF2:'octa',Al2O3:'hex',MgO:'pile',CuO:'pile',Ag2O:'pile',Fe2O3:'pile',FeO:'pile',CaO:'lump',FeS:'lump',MgCl2:'wet',CaCl2:'wet'};
+function wetDrops(g){[[12,13],[30,11],[40,22],[39,34]].forEach(([x,y])=>blob(g,shape(['.1.','121','111'],x,y,{1:'#8fd0ff',2:'#e6f6ff'})))}
+function accX(g0,id,ox=0){const g=ox&&id!=='CaF2'?grid(48,48):g0,S_=(rows,x,y,pal)=>blob(g,shape(rows,x,y,pal));
+  ({NaCl:()=>S_(['.111.','13131','22222','24222','24222','22222','22222'],38,2,{1:'#9aa3b5',3:'#5b6378',2:'#fbfbf7',4:'#ffffff'}),
+    KCl:()=>S_(['11...11','1211121','.12121.','..131..','...3...','...3...'],38,2,{1:'#3fa34d',2:'#7fd36b',3:'#2f7a3a'}),
+    KI:()=>S_(['.11.','.22.','3333','3443','3443','3443','3333'],40,2,{1:'#e8574f',2:'#7a4a24',3:'#8a5426',4:'#f4f1e8'}),
+    CaF2:()=>{for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(g[y][x]===null&&(x+y)%2===0&&[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]].some(([a,b])=>g[y+b]&&g[y+b][x+a]===INK))put(g,x,y,'#c9a8ff');
+      [[40,5],[7,9]].forEach(([x,y])=>{put(g,x,y,WH);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>put(g,x+a,y+b,'#d9c8ff'))})},
+    Al2O3:()=>S_(['.1111.','122221','123221','122321','123221','122221','.1111.'],39,2,{1:'#8e98a8',2:'#dfe4ec',3:'#8e98a8'}),
+    MgO:()=>{const cx=41,cy=7;for(let k=1;k<=5;k++)[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].forEach(([a,b])=>put(g,cx+a*k,cy+b*k,k<3?WH:'#fff1a8'));put(g,cx,cy,WH)},
+    CuO:()=>{S_(['..1..','.121.','.121.','12221','12321','.111.'],40,1,{1:'#ff6b3d',2:'#ffb347',3:'#fff1a8'});S_(['111111111'],37,8,{1:'#e8854a'})},
+    Ag2O:()=>[[41,5,2],[35,9,1],[44,12,1]].forEach(([x,y,n])=>{put(g,x,y,WH);for(let k=1;k<=n;k++)[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>put(g,x+a*k,y+b*k,'#c9d1dd'))}),
+    Fe2O3:()=>{const o=[];for(let t=0;t<=9;t++){const x=36+t,y=3+t;o.push([x,y,t%3===1?'#a13f26':'#8b95a5'])}o.push([35,4,'#8b95a5'],[37,2,'#8b95a5'],[34,5,'#8b95a5'],[38,1,'#8b95a5']);blob(g,o)},
+    CaO:()=>S_(['11111111','12222221','12333321','12222221','12333321','12222221','11111111'],38,2,{1:'#c9cfda',2:'#ffffff',3:'#6a8fd8'}),
+    FeS:()=>{S_(['33.33','11.11','11.11','11111','.111.'],35,4,{1:'#e0464a',3:'#b9c2cf'});const o=[];for(let k=0;k<5;k++)o.push([42+k,3+k,'#e03030'],[46-k,3+k,'#e03030']);blob(g,o)},
+    MgCl2:()=>S_(['1111111','2222223','2222223','2222223','2222223'],38,3,{1:'#ffffff',2:'#f3efe2',3:'#d8d2bf'}),
+    CaCl2:()=>{const o=[],cx=41,cy=6;for(let k=-3;k<=3;k++)o.push([cx+k,cy,'#dff3ff'],[cx,cy+k,'#dff3ff']);[[2,2],[-2,2],[2,-2],[-2,-2]].forEach(([a,b])=>o.push([cx+a,cy+b,'#dff3ff']));o.push([cx,cy,WH]);blob(g,o)},
+  }[id]||(()=>accs(g,{acc:['sparkle']})))();
+  if(g!==g0)g.forEach((row,y)=>row.forEach((v,x)=>{if(v)put(g0,x+ox,y,v)}))}
+/* non-cube ionic substances: octahedron, hexagonal gem, powder pile, rough lump */
+function gemSVG(c,L){
+  const kind=SHP[c.id],m=c.r.find(([x])=>EL[x].k==='metal'),a=c.r.find(x=>x!==m),nm=m[1],na=a[1],n=nm+na,body=L.col,cc=EL[m[0]].c,ac=EL[a[0]].c;
+  const seq=[];for(let i=0;i<n;i++)seq.push(Math.floor((i+1)*nm/n)>Math.floor(i*nm/n)?'c':'a');const typ=(col,row)=>seq[((row*(n===2?1:2)+col)%n+n)%n];
+  const hsh=(x,y)=>((x*73+y*151+x*y*7)%11);
+  const D={octa:{cx:24,cy:27,F:[24,31],in:(dx,dy)=>Math.abs(dx)/16+Math.abs(dy)/17<=1,sh:(dx,dy)=>dy<0?(dx<0?.35:0):(dx<0?-.15:-.35)},
+    hex:{cx:24,cy:27,F:[24,31],in:(dx,dy)=>Math.abs(dy)<=14&&Math.abs(dx)+.55*Math.abs(dy)<=17,sh:(dx,dy)=>dy<-6?.4:dx>9?-.3:dx<-9?.15:0},
+    pile:{cx:24,cy:30,F:[24,34],in:(dx,dy)=>dy<=11.5&&dy>=11.5-22*Math.max(0,1-(dx/19)**2),sh:(dx,dy,x,y)=>(dx>dy*-.4+3?-.25:0)+(hsh(x,y)===0?.3:hsh(x,y)===1?-.3:0)},
+    lump:{cx:24,cy:28,F:[24,32],in:(dx,dy)=>{const t=Math.atan2(dy,dx);return dy<=13.5&&Math.hypot(dx,dy)<=15+2.2*Math.sin(3*t+1)+1.4*Math.sin(5*t+2)},sh:(dx,dy)=>{const k=Math.floor((Math.atan2(dy,dx)+Math.PI)/(Math.PI/3));return[-.1,.3,.15,-.2,-.35,0][k%6]}}}[kind];
+  const g=grid(48,48),inside=(x,y)=>D.in(x+.5-D.cx,y+.5-D.cy);
+  for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(inside(x,y)){const v=D.sh(x+.5-D.cx,y+.5-D.cy,x,y);put(g,x,y,v>0?mix(body,WH,v):v<0?mix(body,INK,-v):body)}
+  if(kind==='hex')for(let x=0;x<48;x++){const y=D.cy-7;if(inside(x,y))put(g,x,y,mix(body,INK,.2))}
+  if(kind==='octa')for(let x=0;x<48;x++)if(inside(x,D.cy))put(g,x,D.cy,mix(body,INK,.2));
+  outline(g);
+  const [X,Y]=D.F;
+  const ball=(px,py,r,col)=>{for(let y=Math.floor(py-r-1);y<=py+r+1;y++)for(let x=Math.floor(px-r-1);x<=px+r+1;x++){const q=Math.hypot(x+.5-px,y+.5-py);if(q<=r)put(g,x,y,(x+.5-px)+(y+.5-py)<-r*.5?mix(col,WH,.5):col);else if(q<=r+.9)put(g,x,y,mix(col,INK,.55))}};
+  const sc=.8;
+  for(let row=0;row<9;row++)for(let col=0;col<9;col++){const px=5+col*5+(row%2?2.5:0),py=10+row*4.6,r=(typ(col,row)==='c'?1.6:2.4)*sc;
+    if(px>X-9&&px<X+8&&py>Y-10&&py<Y+1)continue;
+    if(![[-r-1,-r-1],[r+1,-r-1],[-r-1,r+1],[r+1,r+1]].every(([a,b])=>inside(Math.floor(px+a),Math.floor(py+b))))continue;
+    const t=typ(col,row);ball(px,py,r,t==='c'?cc:ac)}
+  face(g,X,Y,L.tox,0,body);accX(g,c.id);
+  return emit(g,shadow(24,44,kind==='pile'?17:13));
+}
+/* covalent network crystal (SiO2) */
+function netSVG(c){const g=grid(48,48),si=EL.Si,ox=EL.O;
+  const ball=(px,py,r,e)=>{for(let y=Math.floor(py-r-2);y<=py+r+2;y++)for(let x=Math.floor(px-r-2);x<=px+r+2;x++){const d=Math.hypot(x+.5-px,y+.5-py);if(d<=r)put(g,x,y,(x+.5-px)+(y+.5-py)>r*.7?mix(e.c,INK,.3):e.c);else if(d<=r+1.1&&g[y]&&g[y][x]==null)put(g,x,y,INK)}};
+  const C=[24,26],P=[0,60,120,180,240,300].map(a=>{const r=(a+30)*Math.PI/180;return[C[0]+Math.cos(r)*18,C[1]+Math.sin(r)*16]});
+  const E2=[];P.forEach((a,i)=>{E2.push([a,P[(i+1)%6]]);E2.push([a,[a[0]+(a[0]-C[0])*.35,a[1]+(a[1]-C[1])*.35]])});
+  E2.forEach(([a,b])=>{for(let t=0;t<=1;t+=.03)put(g,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,INK)});
+  E2.forEach(([a,b],k)=>{if(k%2===0)ball((a[0]+b[0])/2,(a[1]+b[1])/2,1.6,ox)});
+  P.forEach(([x,y])=>ball(x,y,3,si));
+  ball(24,27,8,si);face(g,24,27,0,0);glyph(g,'Si',24,28);accs(g,{acc:['sparkle']});
+  return emit(g,shadow(24,44,14));
+}
+function coSVG(c){
+  const L=LOOK[c.id]||{};
+  if(c.r&&!c.lay&&c.r.some(([x])=>EL[x].k==='metal')&&c.r.length===2&&!PII[c.id])return (['cube','wet'].includes(SHP[c.id]||'cube')?crySVG:gemSVG)(c,{col:'#f4f1e8',...L});
+  if(c.id==='SiO2')return netSVG(c);
+  const at=[];c.r.forEach(([s,k])=>{for(let i=0;i<k;i++)at.push(EL[s])});
+  let pos,bonds=[],face_=0;
+  const lay=c.lay||(c.id==='H2O2'?{at:['O','O','H','H'],pos:[[16,26,8.5],[33,28,7],[5,15,5],[43,40,5]],bonds:[[0,1],[0,2],[1,3]],face:0}:null);
+  if(lay){at.length=0;at.push(...lay.at.map(x=>EL[x]));pos=lay.pos;bonds=lay.bonds;face_=lay.face}
+  else if(at.length===2)pos=[[13,25,9],[35,25,9]],bonds=[[0,1]];
+  else{const ci=c.r.findIndex(([s,k])=>k===1);
+    if(ci>=0){const cen=EL[c.r[ci][0]],oth=at.filter(a=>a!==cen);at.length=0;at.push(cen,...oth);
+      const ang=c.id==='CO2'?[180,0]:c.id==='NH3'?[150,30,95]:c.id==='CH4'?[268,150,30,95]:{2:[150,30],3:[150,30,270],4:[45,135,225,315]}[oth.length];
+      const far=c.id==='CO2'?17:15;
+      pos=[[24,24,9],...ang.map(a=>{const r=a*Math.PI/180;return[24+Math.cos(r)*far,24+Math.sin(r)*(far-1),6]})];bonds=oth.map((_,i)=>[0,i+1]);}
+    else{const o=[],a=at.filter(x=>x.s===c.r[0][0]),b=at.filter(x=>x.s!==c.r[0][0]);while(a.length||b.length){if(b.length)o.push(b.shift());if(a.length)o.push(a.shift())}if(c.id==='H2O2')o.splice(0,4,EL.H,EL.O,EL.O,EL.H);
+      at.length=0;at.push(...o);pos=at.map((_,i)=>[7+i*(34/(at.length-1)),i%2?19:31,6]);bonds=at.slice(1).map((_,i)=>[i,i+1]);face_=c.id==='H2O2'?1:-1;}}
+  const g=grid(48,48);
+  const line=(p,q,rad,col,off)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),nx=-dy/l*off,ny=dx/l*off;
+    for(let t=0;t<=1;t+=.02){const x=p[0]+dx*t+nx,y=p[1]+dy*t+ny;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<=rad*rad)put(g,x+a,y+b,col)}};
+  const bo=BO[c.id]||1,offs=bo===1?[0]:bo===2?[-1.6,1.6]:[-2.6,0,2.6],w=bo===1?1.6:1;
+  bonds.forEach(([a,b])=>offs.forEach(o=>line(pos[a],pos[b],w,INK,o)));bonds.forEach(([a,b])=>offs.forEach(o=>line(pos[a],pos[b],bo===1?.7:.3,'#ffd6e7',o)));
+  const order=at.map((_,i)=>i).filter(i=>i!==face_);if(face_>=0)order.push(face_);
+  order.forEach(i=>{const e=at[i],[px,py,r]=pos[i],dk=mix(e.c,INK,.3),lt=mix(e.c,'#ffffff',.6);
+    for(let y=Math.floor(py-r-2);y<=py+r+2;y++)for(let x=Math.floor(px-r-2);x<=px+r+2;x++){const dx=x+.5-px,dy=y+.5-py,d=Math.hypot(dx,dy);
+      if(d<=r)put(g,x,y,dx+dy>r*.7?dk:(dx+r*.4)**2+(dy+r*.45)**2<=2?lt:e.c);else if(d<=r+1.2)put(g,x,y,INK)}
+    const X=Math.round(px),Y=Math.round(py);
+    if(i===face_){face(g,X,Y,L.tox,0,e.c);glyph(g,e.s,X,Y+1)}else glyph(g,e.s,X,Y-2)});
+  accs(g,L);
+  /* ion charge badges: one per charge, + red / − blue */
+  if(c.q){const col=c.q>0?'#ff5d6c':'#4f8ff0';for(let k=0;k<Math.abs(c.q);k++){const cx=43,cy=5+k*8,o=[];
+    for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)if(x*x+y*y<=10)o.push([cx+x,cy+y,col]);blob(g,o);
+    for(let t=-2;t<=2;t++){put(g,cx+t,cy,WH);if(c.q>0)put(g,cx,cy+t,WH)}}}
+  return emit(g,L.st==='g'?gshadow():shadow(24,44,13));
+}
+const spr=k=>k[0]==='e'?elSVG(EL[k.slice(2)]):coSVG(obj(k));
+const obj=k=>k[0]==='e'?EL[k.slice(2)]:k[0]==='p'?PII[k.slice(2)]:k[0]==='x'?EXI[k.slice(2)]:CPI[k.slice(2)];
+const has=k=>(k[0]==='e'?S.owned:k[0]==='p'?S.pion:k[0]==='x'?S.ex:S.comp)[k.slice(2)];
+const gain=k=>{(k[0]==='e'?S.owned:k[0]==='p'?S.pion:k[0]==='x'?S.ex:S.comp)[k.slice(2)]=1};
+const label=k=>{const o=obj(k);return k[0]==='e'?o.s:k[0]==='p'?ion(o.f,o.q):fml(o.r)};
+const kindOf=k=>k[0]==='e'?obj(k).k:k[0]==='p'?'pion':k[0]==='x'?'ex':'comp';
+const infoOf=k=>k[0]==='e'?obj(k).f:obj(k).d+(k[0]==='c'&&ionNote(obj(k))?' '+ionNote(obj(k)):'');
+/* battle background: 3 identical 96px periods side by side, so it can scroll one period and reset seamlessly */
+const bgStrip=id=>`<div class="strip">${bgSVG(id,288).replace('preserveAspectRatio="xMidYMax slice" ','')}</div>`;
+function bgSVG(id,W=96){
+  const P={ruins:['#9fd8e6','#eef8f2','#c9c3a6','#a99f7c','#8c8263'],forest:['#8fd8ff','#dff6ff','#8fd19e','#4fb06d','#3d9a5a'],cave:['#24173f','#4b3280','#5a3e93','#3a2763','#2c1d4d'],hell:['#1a0612','#5a1226','#4a1838','#32102a','#22081c'],tower:['#ffc96b','#fff1c9','#f3c77a','#e6a957','#d99440']}[id];
+  const H=60,g=grid(W,H);
+  const ell=(cx,cy,rx,ry,c,cl)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1)put(g,x,y,cl&&(x-cx)+(y-cy)<-rx*.4?cl:c)};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=y/H*5,b=Math.floor(t),f=t-b;let c=mix(P[0],P[1],Math.min(b+((f>.5)&&((x+y)%2)?1:0),4)/4);
+    if(y>34+4*Math.sin(x*Math.PI/24))c=P[2];if(y>46+3*Math.sin(x*Math.PI/16+1))c=P[3];g[y][x]=c}
+  for(let o=0;o<W;o+=96){
+  if(id==='forest')for(let i=0;i<7;i++){const tx=7+i*14+o,ty=33+(i%2)*2;for(let y=ty;y<ty+9;y++){put(g,tx,y,'#7a5a3a');put(g,tx+1,y,'#5e4329')}ell(tx+.5,ty-2,5+(i%3),5+(i%3),'#3e9b56','#6cc779')}
+  if(id==='cave')for(let i=0;i<9;i++){const cx=5+i*11+o,h=7+(i*7%10),c1=i%2?'#8be9ff':'#ff8bd8',c2=i%2?'#ff8bd8':'#8be9ff';for(let y=0;y<h;y++)for(let x=-4;x<=4;x++)if(Math.abs(x)<=(h-y)/3)put(g,cx+x,y,x<0?mix(c1,'#ffffff',.3):c1);for(let y=0;y<h*.6;y++)for(let x=-3;x<=3;x++)if(Math.abs(x)<=(h*.6-y)/3)put(g,cx+5+x,H-1-y,c2)}
+  if(id==='tower'){ell(16+o,10,8,3,'#ffffff');ell(80+o,15,10,3,'#ffffff');for(let i=0;i<6;i++){const y0=6+i*6,hw=5+i*2;for(let y=y0;y<y0+6;y++)for(let x=-hw;x<=hw;x++)put(g,56+o+x,y,y===y0||Math.abs(x)===hw?'#a8692a':(x%4===0&&y===y0+3)?'#5b3a1a':'#e3a14f')}}
+  if(id==='ruins'){ell(20+o,9,7,2.5,'#ffffff');for(let i=0;i<5;i++){const x0=8+i*20+o,top=18+(i*7%12);for(let y=top;y<48;y++)for(let x=0;x<5;x++)put(g,x0+x,y,x===4?'#b8ab84':x===0?'#fff6dc':'#e8e0c8');for(let x=-1;x<6;x++){put(g,x0+x,top-1,'#b8ab84');put(g,x0+x,top-2,'#e8e0c8')}}}
+  if(id==='hell'){for(let i=0;i<6;i++){const cx=8+i*16+o,h=9+(i*5%9);for(let y=0;y<h;y++)for(let x=-4;x<=4;x++)if(Math.abs(x)<=(h-y)/2.4)put(g,cx+x,35-y,x<0?'#2b0d24':'#3d1433')}
+    for(let i=0;i<4;i++)ell(10+i*24+o,57,6,1.5,'#ff5a2a');
+    for(let i=0;i<5;i++){const fx=14+i*19+o,fy=50+(i%2)*3;[[0,0,'#ff6b3d'],[-1,0,'#ff6b3d'],[1,0,'#ff6b3d'],[0,-1,'#ffb347'],[-1,-1,'#ff6b3d'],[1,-1,'#ff6b3d'],[0,-2,'#ffb347'],[0,-3,'#fff1a8']].forEach(([a,b,c])=>put(g,fx+a,fy+b,c))}}
+  ell(72+o,38,16,2.6,P[4]);ell(22+o,55,18,2.6,P[4]);
+  }
+  return emit(g).replace('<svg ','<svg preserveAspectRatio="xMidYMax slice" ');
+}
+
+/* ---------- state ---------- */
+const DEF={owned:{H:1,C:1},comp:{},pion:{},ex:{},mode:'wait',clear:{},unl:{},perfect:{},run:null,miss:{},weak:{},partner:'e:H',stage:'forest',pts:0,stk:0,ally:{H:1,C:1},bk:{},snd:{bgm:0,se:0}};
+let S;
+const save=()=>{try{localStorage.setItem('genso-lab-v1',JSON.stringify(S))}catch(e){}};
+const total=()=>Object.keys(S.owned).length+Object.keys(S.comp).length+Object.keys(S.pion).length+Object.keys(S.ex).length;
+let B={};
+
+/* ---------- questions ---------- */
+function mk(prompt,right,wrongs,ex,force=[]){const w=[...new Set(wrongs)].filter(x=>x!==right&&!force.includes(x));const ch=shuf([right,...force,...shuf(w).slice(0,3-force.length)]);return{p:prompt,ch,a:ch.indexOf(right),ex}}
+/* elements */
+/* confusing pairs: always shown as a wrong choice */
+const CONF={Ca:'K',K:'Ca'};
+function qSym(t){const o=E.filter(e=>e!==t),f=CONF[t.s]?EL[CONF[t.s]]:null;
+  return Math.random()<.5?mk(`「${t.n}」の元素記号はどれ？`,t.s,o.map(e=>e.s),`${t.n} の元素記号は ${t.s}。`+(f?`${f.s} は${f.n}なので注意。`:''),f?[f.s]:[])
+    :mk(`元素記号 <span class="eq" style="display:inline">${t.s}</span> の名前は？`,t.n,o.map(e=>e.n),`${t.s} は ${t.n}。`+(f?`${f.n}は ${f.s} なので注意。`:''),f?[f.n]:[])}
+/* asked "in water": only one answer is right (Cu+ is not stable in water) */
+const AQN={Cu:'Cu⁺ もあるが、水溶液中ではすぐ Cu と Cu²⁺ に変わってしまう。だから水溶液中の銅イオンは Cu²⁺（水溶液を青色にするイオン）。'};
+const ionAsk=t=>AQN[t.s]?`${t.n}（${t.s}）が<b>水溶液中で</b>なるイオン`:`${t.n}（${t.s}）がイオンになったとき`;
+function qIon(t){const aq=AQN[t.s],c=[...(aq?ALTQ[t.s]:[]),-t.q,t.q+(t.q>0?1:-1),t.q-(t.q>0?1:-1),3,-3,2,-2,1,-1].filter(q=>q&&q!==t.q&&Math.abs(q)<=3&&(aq||!(ALTQ[t.s]||[]).includes(q)));
+  if(aq)return mk(`${ionAsk(t)}の化学式はどれ？`,ion(t.s,t.q),[...new Set(c)].map(q=>ion(t.s,q)),`${t.s} は電子をあげて ${ion(t.s,t.q)} になる。${aq}`,[ion(t.s,ALTQ[t.s][0])]);
+  return mk(`${ionAsk(t)}の化学式はどれ？`,ion(t.s,t.q),c.map(q=>ion(t.s,q)),`${t.s} は電子を${t.q>0?'あげて':'もらって'} ${ion(t.s,t.q)} になる。右上の数字は手の数と同じ（1は書かない）。`+(ALTQ[t.s]?`（${ALTQ[t.s].map(q=>ion(t.s,q)).join('・')} もあるので、選択肢には出していません）`:''))}
+/* compounds */
+function qFormula(c){const F=fml(c.r),v=[],r=c.r;
+  /* confusing look-alikes made from the same symbols: NH3 -> HN3, H3N, NH, NH2, N3H ... */
+  if(r.length===2){const[[a,x],[b,y]]=r,d=(p,q)=>Math.max(1,p+q);
+    v.push(fml([[b,y],[a,x]]),fml([[b,x],[a,y]]),fml([[a,y],[b,x]]),fml([[a,1],[b,1]]),fml([[a,x],[b,d(y,1)]]),fml([[a,x],[b,d(y,-1)]]),fml([[a,d(x,1)],[b,y]]),...(x*2<=4&&y*2<=4?[fml([[a,x*2],[b,y*2]])]:[]))}
+  else{const[[e,x]]=r;v.push(e,e+'₃',fml([[e,x*2]]))}
+  const w=[...new Set(v)].filter(x=>x!==F&&!REAL.includes(x)&&x!=='H₃O'&&!x.includes('undefined'));const wr=w.length>=3?w:[...w,...shuf(CP.map(o=>fml(o.r)))];
+  return mk(`「${c.n}」の化学式はどれ？`,F,wr.filter(x=>x!==F),`${c.n} は ${F}。`+(ionNote(c)||(c.id==='SiO2'?'SiO₂ は分子ではなく、Si と O が手をつないでどこまでも続く結晶（共有結合の結晶）。化学式は数の比をあらわしている。':'原子どうしが手をつないだ分子でできている。')))}
+/* metal + nonmetal: ionic crystal, not a molecule */
+function ionNote(c){if(!c||!c.r)return'';const m=c.r.find(([x])=>EL[x].k==='metal');if(!m)return'';const a=c.r.find(x=>x!==m),qa=EL[a[0]].q,qm=-qa*a[1]/m[1];
+  return `${fml(c.r)} は分子ではなく、${ion(m[0],qm)} と ${ion(a[0],qa)} がたくさん集まった結晶（イオン結晶）。化学式はイオンの数の比をあらわしている。`}
+function qPI(p){const sg=Math.sign(p.q),c=[-p.q,p.q+sg,p.q-sg,-(p.q+sg),2*sg,-2*sg,3*sg].filter(q=>q&&q!==p.q&&Math.abs(q)<=3);
+  return mk(`「${p.n}」の化学式はどれ？`,ion(p.f,p.q),c.map(q=>ion(p.f,q)),`${p.n}は ${ion(p.f,p.q)}。いくつかの原子がひとまとまりになって、全体で電荷をもつイオン（多原子イオン）。${p.d}`)}
+const part=(x,n,poly)=>n===1?x:poly?`(${x})${SUB[n]}`:x+SUB[n];
+function qSalt(pc){const[c,a,nm]=pc,C=CAT[c],A=AN[a],g=gcd(C[1],-A[1]),nc=-A[1]/g,na=C[1]/g;
+  /* cation part, anion part → formula; acetate is written first (CH₃COONa) */
+  const J=(x,y)=>A[4]?y+x:x+y,pc_=n=>part(C[0],n,C[3]),pa=n=>part(A[0],n,A[3]),F=J(pc_(nc),pa(na));
+  const w=[J(pc_(na),pa(nc)),J(C[0],A[0]),J(pc_(nc),pa(na+1)),J(pc_(nc+1),pa(na)),J(pc_(nc+1),pa(na+1)),J(pc_(Math.min(nc+2,4)),pa(na))];
+  if(A[3]&&na>1)w.unshift(J(pc_(nc),A[0]+SUB[na]));if(C[3]&&nc>1)w.unshift(J(C[0]+SUB[nc],pa(na)));
+  const sgn=v=>v>0?'+'+v:'−'+(-v);
+  return mk(`「${nm}」の化学式はどれ？`,F,w.filter(x=>x!==F),`${c==='H'?`${nm}は分子でできた物質だが、水にとけると`:''}${C[2]} ${ion(C[0],C[1])} と ${A[2]} ${ion(A[0],A[1])} ${c==='H'?'に分かれる。':'が集まってできている。'}電荷の合計が0になる数にする：(${sgn(C[1])})×${nc} ＋ (${sgn(A[1])})×${na} ＝ 0 → ${F}。${(A[3]&&na>1)||(C[3]&&nc>1)?'多原子イオンが2個以上のときは（ ）でくくってから数を書く。':''}`)}
+/* ---------- battle ---------- */
+function pool(id){return id==='hell'?hpool():id==='ruins'?PI.map(p=>'p:'+p.id):id==='tower'?CP.filter(c=>c.r.length>1).map(c=>'c:'+c.id):E.filter(e=>id!=='cave'||e.q).map(e=>'e:'+e.s)}
+const LEG4=st=>true,ROADN=st=>LEG4(st)?4:5;
+/* forest/cave road: question formats per leg (4 choice / 4 keypad / 4 periodic table / boss 3+3+3) */
+const FFMT=[Array(4).fill('choice'),Array(4).fill('pad'),Array(4).fill('pt'),['choice','choice','choice','pad','pad','pad','pt','pt','pt']];
+const saltF=i=>{const q=qSalt(PC[i]);return q.ch[q.a]};
+const elsKey=x=>EL[x]?[x]:CPI[x]?CPI[x].r.map(r=>r[0]):x.startsWith('p:')?PII[x.slice(2)].r.map(r=>r[0]):x.startsWith('s:')?elsOf(saltF(+x.slice(2))):PII[x]?PII[x].r.map(r=>r[0]):[];
+const PTOK=x=>elsKey(x).length>0&&elsKey(x).every(e=>EL[e].z<=20);
+const PTSIG=x=>EL[x]?EL[x].q:elsKey(x).slice().sort().join();   /* map questions that would look the same */           /* periodic-table questions only use elements 1-20 */
+const usedN=x=>(S.run&&S.run.used&&S.run.used[x])||0;
+const leastUsed=a=>{const m=Math.min(...a.map(usedN));return a.filter(x=>usedN(x)===m)};
+function start(walk){
+  const st=S.stage,p=pool(st).filter(k=>!lockedA(k)),fresh=p.filter(k=>!has(k)),RN=ROADN(st);
+  if(!S.run||S.run.st!==st)S.run={st,node:0,miss:0,used:{}};if(S.run.node>RN-1)S.run.node=RN-1;const boss=S.run.node===RN-1;
+  const fm=st==='hell'?HFMT(boss):LEG4(st)?(boss&&perk('Na')?['choice','choice','pad','pad','pt','pt']:FFMT[S.run.node]):null,ptLast=fm&&fm[fm.length-1]==='pt',ok=k=>!ptLast||PTOK(k.slice(2));
+  let P=(fresh.filter(ok).length?fresh:p).filter(ok);if(LEG4(st)&&st!=='hell'){const pre=P[0].slice(0,2);P=leastUsed(P.map(k=>k.slice(2))).map(x=>pre+x)}
+  let en=pick(P);if(B.en===en&&P.length>1)en=pick(P.filter(x=>x!==en));
+  const mx=fm?fm.length:boss?4:3;
+  const lm=LIFE(),lf=S.run.life>0?Math.min(S.run.life,lm):lm;B={st,en,boss,hp:mx,max:mx,life:lf,lmax:lm,qn:0,done:false,fmts:fm,tp:st==='hell'?HTP(boss,S.run.node):null};pickSubj();
+  render();next();arrive(walk);battling(true);bgmSync();if(boss)setTimeout(()=>{bossIn();se('boss')},walk?700:200);
+}
+/* new monster comes in from the right; after a battle the scenery scrolls as if walking forward */
+function arrive(walk){['pop','en','pa'].forEach(x=>$(x).classList.remove('popup','popup2','lunge','shake','enter','walking'));
+  anim($('en'),'enter');if(walk){$('bg').firstElementChild.classList.add('walk');anim($('pa'),'walking')}}
+/* every stage: different subjects each question, the hidden monster itself is the last one */
+function pickSubj(){const me=B.en.slice(2),n=B.max-1;
+  if(B.st==='hell'){const f=hForm(B.en),rs=RX.filter(r=>[...r.L,...r.R].some(a=>a[1]===f)),sub=[];
+    /* the last question is about the monster: its own atoms, or a reaction it takes part in */
+    const last=t=>{if(t==='a')return 'a:'+(MOLS[f]?f:pick(rxMols(pick(rs))));const r2=rs.filter(r=>t!=='b'||hasCo(r));return r2.length?t+':'+pick(r2).id:null};
+    const n=B.tp.length,L=last(B.tp[n-1]);
+    B.tp.forEach((t,i)=>{if(i===n-1&&L)return sub.push(L);
+      let c=t==='a'?Object.keys(MOLS).map(x=>'a:'+x):RX.filter(x=>t!=='b'||hasCo(x)).map(x=>t+':'+x.id);c=c.filter(x=>x!==L&&!sub.includes(x));sub.push(pick(leastUsed(c)))});
+    B.subj=sub;return}
+  if(B.fmts){const rn=B.st==='ruins',me2=rn?'p:'+me:me,sub=[],all=rn?[...PI.map(p=>'p:'+p.id),...PC.map((_,i)=>'s:'+i)]:pool(B.st).map(k=>k.slice(2)),qs=i=>B.fmts[i]==='pt'&&B.st!=='forest'?sub.filter((_,j)=>B.fmts[j]==='pt').map(PTSIG).concat(B.fmts[n]==='pt'?[PTSIG(me2)]:[]):[];
+    for(let i=0;i<n;i++){let c=all.filter(x=>x!==me2&&!sub.includes(x)&&(B.fmts[i]!=='pt'||PTOK(x)));
+      const used=qs(i),c2=c.filter(x=>!used.includes(PTSIG(x)));if(c2.length)c=c2;   /* cave map questions: avoid asking the same charge twice */
+      sub.push(pick(leastUsed(c)))}B.subj=[...sub,me2];return}
+  if(B.st==='ruins'){B.subj=[...shuf([...PI.filter(p=>p.id!==me).map(p=>'p:'+p.id),...PC.map((_,i)=>'s:'+i)]).slice(0,n),'p:'+me];return}
+  B.subj=[...shuf(pool(B.st).map(x=>x.slice(2)).filter(x=>x!==me)).slice(0,n),me]}
+/* question from a key "stage|subject" (also used by the review mode) */
+function QG(key){const[st,x]=key.split('|');
+  if(st==='hell')return[HQ(x,0),HLAB[x[0]]];
+  if(st==='forest')return[qSym(EL[x]),'元素記号と名前'];
+  if(st==='cave')return[qIon(EL[x]),'イオンの化学式'];
+  if(st==='tower')return[qFormula(CPI[x]),'化学式'];
+  return x[0]==='p'?[qPI(PII[x.slice(2)]),'多原子イオン']:[qSalt(PC[+x.slice(2)]),'化合物の化学式']}
+/* keypad questions */
+const KLAB={'₂':'<small>右下</small>2','₃':'<small>右下</small>3','₄':'<small>右下</small>4','²':'<small>右上</small>2','³':'<small>右上</small>3','⁺':'<small>右上</small>＋','⁻':'<small>右上</small>−'};
+const SUBK=['₂','₃','₄'],SUPK=['⁺','⁻','²','³'],elsOf=f=>[...new Set(f.replace(/<[^>]+>/g,'').match(/[A-Z][a-z]?/g))];
+const decoy=(have,n)=>shuf(E.map(e=>e.s).filter(x=>!have.includes(x)&&x!=='He'&&x!=='Ne'&&x!=='Ar')).slice(0,n);
+const PADALT={Fe:[3]};   /* keypad: also accepted as correct */
+function PG(key){const[st,x]=key.split('|');let p,ans,keys,ex,letters=0,lab,alt=[];
+  if(st==='hell')return[HQ(x,1),HLAB[x[0]]+'を入力'];
+  if(st==='forest'){const t=EL[x];p=`「${t.n}」の元素記号を入力しよう`;ans=t.s;keys='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');letters=1;ex=`${t.n} の元素記号は ${t.s}。1文字目は大文字、2文字目は小文字で書く。`;lab='元素記号を入力'}
+  else if(st==='cave'){const t=EL[x];p=`${ionAsk(t)}の化学式を入力しよう`;ans=ion(t.s,t.q);keys=[...shuf([t.s,...decoy([t.s],2)]),...SUPK];alt=(PADALT[t.s]||[]).map(q=>ion(t.s,q));ex=qIon(t).ex.replace(/（[^（]*選択肢には出していません）/,'')+' 数字（²）を先に、＋・−をあとに書く。'+(alt.length?`（${[ans,...alt].join(' と ')} のどちらも正解）`:(ALTQ[t.s]||[]).length&&t.s!=='H'&&!AQN[t.s]?`（${ALTQ[t.s].map(q=>ion(t.s,q)).join('・')} もあるが、ここでは ${ion(t.s,t.q)} を答えよう）`:'');lab='イオンの化学式を入力'}
+  else if(st==='tower'){const c=CPI[x],els=c.r.map(r=>r[0]);p=`「${c.n}」の化学式を入力しよう`;ans=fml(c.r);keys=[...shuf([...els,...decoy(els,2)]),...SUBK];ex=qFormula(c).ex;lab='化学式を入力'}
+  else if(x[0]==='p'){const o=PII[x.slice(2)],els=o.r.map(r=>r[0]);p=`「${o.n}」の化学式を入力しよう`;ans=ion(o.f,o.q);keys=[...shuf([...els,...decoy(els,1)]),...SUBK,...SUPK];ex=qPI(o).ex;lab='多原子イオンを入力'}
+  else{const q=qSalt(PC[+x.slice(2)]),els=elsOf(q.ch[q.a]);p=`「${PC[+x.slice(2)][2]}」の化学式を入力しよう`;ans=q.ch[q.a];keys=[...shuf([...els,...decoy(els,1)]),'(',')',...SUBK];ex=q.ex;lab='化合物の化学式を入力'}
+  return[{p,ans,keys,ex,letters,alt},lab]}
+/* periodic-table questions */
+const QJ=q=>(q>0?'陽':'陰')+'イオン '+ion('○',q);
+function TG(key){const[st,x]=key.split('|');let p,set,ex,any=0,lab,k2;
+  if(st==='forest'){const t=EL[x];p=`「${t.n}」は周期表のどこ？クリックしよう`;set=[t.s];ex=`${t.n}（${t.s}）は第${POS[t.s][0]}周期・${POS[t.s][1]}族。`;lab='周期表で場所をさがす'}
+  else if(st==='cave'){let t=EL[x],q=t.q;const U=B.st==='cave'?(B.ptUsed=B.ptUsed||[]):[],cs=c=>E.filter(e=>e.q===c||(ALTQ[e.s]||[]).includes(c)).map(e=>e.s),fr=c=>cs(c).filter(s=>!U.includes(s));
+    if(!fr(q).length){const qs=[...new Set(E.filter(e=>e.q).map(e=>e.q))].filter(c=>fr(c).length&&E.some(e=>e.q===c));
+      if(qs.length){q=qs[Math.floor(Math.random()*qs.length)];const f=fr(q).filter(s=>EL[s].q===q);t=EL[shuf(f.length?f:cs(q).filter(s=>EL[s].q===q))[0]];k2='cave|'+t.s}else U.length=0}
+    set=cs(q);any=1;p=`イオンになると <b>${QJ(q)}</b> になる元素を1つクリックしよう`;
+    ex=`${QJ(q)} になる元素：${set.map(s=>s).join('、')}。たとえば ${ion(t.s,q)}。周期表の同じ縦の列（族）の元素は、同じ価数のイオンになりやすい。`;lab='周期表でイオンの価数'}
+  else{const f=st==='tower'?fml(CPI[x].r):x[0]==='p'?ion(PII[x.slice(2)].f,PII[x.slice(2)].q):qSalt(PC[+x.slice(2)]).ch[0]&&(()=>{const q=qSalt(PC[+x.slice(2)]);return q.ch[q.a]})(),nm=st==='tower'?CPI[x].n:x[0]==='p'?PII[x.slice(2)].n:PC[+x.slice(2)][2];
+    set=elsOf(f);p=`「${nm}」をつくっている元素を<b>すべて</b>クリックしよう`;ex=`${nm}（${f}）は ${set.map(s=>EL[s].n+'（'+s+'）').join('・')} でできている。`;lab='周期表で元素をさがす'}
+  return[{p,set,any,ex,k2},lab]}
+function wLabel(key){const[st,x]=key.split('|'),sn=ST.find(s=>s.id===st).n;let t;
+  if(st==='forest')t=`元素記号と名前：${EL[x].n}`;else if(st==='cave')t=`${EL[x].n}のイオンの化学式`;else if(st==='tower')t=`${CPI[x].n}の化学式`;else if(st==='hell'){const id=x.slice(2);t=x[0]==='a'?`${MOLS[id]}の原子の数`:`${RXI[id].n}の${x[0]==='b'?'係数':'粒の数'}`}
+  else t=x[0]==='p'?`${PII[x.slice(2)].n}の化学式`:`${PC[+x.slice(2)][2]}の化学式`;
+  return{sn,t}}
+function next(){
+  const rv=B.st==='review',step=rv?B.qi:B.max-B.hp,key=rv?B.subj[step]:B.st+'|'+B.subj[step];
+  if(!rv&&B.fmts&&S.run){S.run.used=S.run.used||{};const x=B.subj[step];S.run.used[x]=(S.run.used[x]||0)+1}
+  const fmt=rv?'choice':B.fmts?B.fmts[step]:B.boss?'pt':S.run&&S.run.node>0?'pad':'choice',G=fmt==='pt'?TG:fmt==='pad'?PG:QG;
+  let[q,lab]=G(key);if(B.q&&B.q.p===q.p)q=G(key)[0];q.key=q.k2||key;q.fmt=fmt;
+  if(fmt==='choice'&&perk('H')&&q.ch.length>3){const w=q.ch.map((_,i)=>i).filter(i=>i!==q.a),r=w[Math.floor(Math.random()*w.length)],R=q.ch[q.a];q.ch=q.ch.filter((_,i)=>i!==r);q.a=q.ch.indexOf(R)}
+  B.q=q;B.qn++;B.done=false;B.atb=B.atb||0;if($('atb'))$('atb').style.width=Math.min(100,B.atb*100)+'%';
+  $('prompt').innerHTML=fmtH(q.p);$('qNum').textContent=rv?`${step+1} / ${B.subj.length} 問目（${ST.find(s=>s.id===key.split('|')[0]).n}）`:`${step+1} / ${B.max} 問目`;
+  if(fmt==='choice'){const long=q.ch.some(c=>c.replace(/<[^>]+>/g,'').length>14);
+    $('choices').className='choices'+(long?' long':'');
+    $('choices').innerHTML=q.ch.map((c,i)=>`<button class="ch" data-i="${i}">${fmtH(c)}</button>`).join('')}
+  else if(fmt==='pad'){B.buf=[];$('choices').className='choices padmode';
+    $('choices').innerHTML=`<div class="padout" id="padOut"></div><div class="pad ${q.letters?'abc':''}">${q.keys.map(k=>`<button class="key${'⁺⁻₂₃₄()'.includes(k)?' sg':''}" data-k="${k}">${KLAB[k]||k}</button>`).join('')}<button class="key fn" id="padDel">けす</button><button class="key fn ok2" id="padOk">けってい</button></div><p class="note pmsg" id="padMsg">${perk('C')&&!B.retry?'炭素の力：このバトルで1回だけ、まちがえても入力し直せる':''}</p>`;padShow()}
+  else{B.hit=[];$('choices').className='choices ptmode';$('choices').innerHTML=ptHTML()}
+  $('choices').style.display='';$('prompt').style.display='';setCur($('choices').querySelector('button'));
+  $('fb').className='fb';$('go').className='go';$('result').className='result';
+}
+function startReview(){const ks=Object.keys(S.weak).sort((a,b)=>(S.miss[b]||0)-(S.miss[a]||0)).slice(0,8),sel=shuf(ks).slice(0,5);
+  B={st:'review',en:'review',subj:sel,qi:0,got:0,hp:sel.length,max:sel.length,life:LIFE(),lmax:LIFE(),qn:0,done:false};battling(true);render();next()}
+function showGo(){$('go').className='go show';setCur($('go'));requestAnimationFrame(()=>(B.life<=0&&innerWidth<900?$('arena'):$('go')).scrollIntoView({block:'nearest',behavior:'smooth'}))}
+/* one-shot animation classes are removed when done, so they don't replay when the view is shown again */
+document.addEventListener('animationend',e=>{const t=e.target;if(t.classList.contains('walk')){t.classList.remove('walk');return}['popup','popup2','lunge','shake','enter','walking','atk'].forEach(c=>t.classList.remove(c))});
+function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function answer(i){
+  if(B.done)return;const ok=i===B.q.a;
+  [...$('choices').children].forEach((b,j)=>{b.disabled=true;if(j===B.q.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
+  resolve(ok);
+}
+/* ---- keypad input ---- */
+const padStr=()=>B.q.letters?B.buf.map((c,i)=>i?c.toLowerCase():c.toUpperCase()).join(''):B.buf.join('');
+/* show charges/subscripts as real <sup>/<sub> with plain digits and a clear minus sign (tiny ⁻ is hard to read on phones) */
+const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹',SUBD='₀₁₂₃₄₅₆₇₈₉';
+const fmtH=t=>String(t).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g,m=>`<sup class="cg">${[...m].map(c=>c==='⁺'?'+':c==='⁻'?'−':SUPD.indexOf(c)).join('')}</sup>`).replace(/[₀₁₂₃₄₅₆₇₈₉]+/g,m=>`<sub class="cs">${[...m].map(c=>SUBD.indexOf(c)).join('')}</sub>`);
+const FX=el=>{if(el)el.innerHTML=fmtH(el.innerHTML)};
+function padShow(){$('padOut').innerHTML=(fmtH(padStr())||'<span class="ph">ここに入力</span>')+'<span class="cur">_</span>';if(B.q.letters){const lo=B.buf.length>0;$('choices').querySelectorAll('.key[data-k]').forEach(b=>b.textContent=lo?b.dataset.k.toLowerCase():b.dataset.k)}}
+function padKey(k){if(B.done)return;if(k==='del')B.buf.pop();else if(B.buf.length<12)B.buf.push(k);padShow()}
+/* typing on a real keyboard: letters join into element symbols (c,a -> Ca), digits become ₂/² as the pad needs,
+   + and - turn a second digit in a row into the charge (SO42- -> SO₄²⁻) */
+const SUBM={2:'₂',3:'₃',4:'₄',5:'₅',6:'₆'},SUPM={2:'²',3:'³',4:'⁴'},SUB2SUP={'₂':'²','₃':'³','₄':'⁴'};
+function padType(k){if(B.q.num){if(/^[0-9]$/.test(k)){if(B.buf.length<6)B.buf.push(k);padShow();return true}return false}
+  const b=B.buf,last=b[b.length-1],hasSub=B.q.keys.some(x=>'₂₃₄'.includes(x)),hasSup=B.q.keys.some(x=>'⁺⁻'.includes(x));
+  if(/^[a-zA-Z]$/.test(k)){const lo=k===k.toLowerCase(),U=k.toUpperCase();
+    if(lo&&last&&/^[A-Z]$/.test(last)&&EL[last+k])b[b.length-1]=last+k;else b.push(U);padShow();return true}
+  if(/^[2-6]$/.test(k)){b.push(hasSub?SUBM[k]:SUPM[k]||SUBM[k]);padShow();return true}
+  if((k==='+'||k==='-')&&hasSup){const prev=b[b.length-2];if(hasSub&&SUB2SUP[last]&&SUB2SUP[prev]!==undefined)b[b.length-1]=SUB2SUP[last];b.push(k==='+'?'⁺':'⁻');padShow();return true}
+  if(k==='('||k===')'){b.push(k);padShow();return true}
+  return false}
+function padOk(){if(B.done||!B.buf.length)return;const you=padStr(),ok=you===B.q.ans||(B.q.alt||[]).includes(you);
+  if(!ok&&perk('C')&&!B.retry){B.retry=1;B.buf=[];padShow();$('padOut').classList.add('ngc');setTimeout(()=>$('padOut')&&$('padOut').classList.remove('ngc'),500);$('padMsg').textContent=`炭素の力！「${you}」はちがうみたい。もう一度入力しよう（このバトルではあと0回）`;return}
+  $('choices').querySelectorAll('button').forEach(b=>b.disabled=true);$('padOut').classList.add(ok?'okc':'ngc');
+  const strip=t=>t.replace(/[()]/g,''),pm=!ok&&/[()]/.test(B.q.ans)&&!/[()]/.test(you)&&strip(B.q.ans)===you&&B.q.ans.match(/\(([^)]+)\)([₂₃₄₅₆])/),
+    NUM={'₂':2,'₃':3,'₄':4,'₅':5,'₆':6},hint=pm?`<br><b class="oshii">おしい！数字はあっているけど、${pm[1]} が${NUM[pm[2]]}個なので ${pm[0]} のように（ ）が必要だよ。</b>`:'';
+  B.lead=hint.replace(/^<br>/,'')+(hint?'<br>':'');resolve(ok,ok?'':`<br>あなたの答え：<span class="yr">${you}</span>　正解：<span class="yr">${B.q.ans}</span>`)}
+/* ---- periodic table click ---- */
+const POS={H:[1,1],He:[1,18],Li:[2,1],C:[2,14],N:[2,15],O:[2,16],F:[2,17],Ne:[2,18],Na:[3,1],Mg:[3,2],Al:[3,13],Si:[3,14],P:[3,15],S:[3,16],Cl:[3,17],Ar:[3,18],K:[4,1],Ca:[4,2],Fe:[4,8],Cu:[4,11],Zn:[4,12],Br:[4,17],Ag:[5,11],I:[5,17],Ba:[6,2],Pb:[6,14]};
+const SHAPE_=(r,g)=>r===1?g===1||g===18:r<=3?g<=2||g>=13:true;
+function ptHTML(){const at={};Object.entries(POS).forEach(([s,[r,g]])=>at[r+','+g]=s);let h='<div class="ptab">';
+  for(let g=1;g<=18;g++)h+=`<span class="pn" style="grid-row:1;grid-column:${g+1}">${g}</span>`;
+  for(let r=1;r<=6;r++){h+=`<span class="pn rw" style="grid-row:${r+1};grid-column:1">${r}</span>`;
+    for(let g=1;g<=18;g++){const x=at[r+','+g],st=`grid-row:${r+1};grid-column:${g+1}`;const hr=perk('O')&&B.q.set.some(e=>POS[e]&&POS[e][0]===r)?' hr':'';const us=x&&B.st==='cave'&&(B.ptUsed||[]).includes(x);if(x)h+=us?`<button class="pc used${hr}" data-e="${x}" data-rg="${r},${g}" style="${st}" disabled title="このバトルでは選択ずみ">${x}</button>`:`<button class="pc${hr}" data-e="${x}" data-rg="${r},${g}" style="${st}"></button>`;else if(SHAPE_(r,g))h+=`<span class="pc e${hr}" style="${st}"></span>`}}
+  return h+`</div><button class="key fn ok2 ptok" id="ptOk" disabled>けってい</button><p class="note ptn">${ptMulti()?'あてはまる元素をすべてえらんでから「けってい」。':'えらんでから「けってい」。'}もう一度おすとえらび直せるよ。`+'上の数字が「族」、左の数字が「周期」。灰色のマスはこのゲームに出てこない元素。答えると元素記号が見えるよ。</p>'}
+const ptReveal=()=>$('choices').querySelectorAll('.pc[data-e]').forEach(b=>b.textContent=b.dataset.e);
+/* select cells (click again to cancel), then press けってい */
+const ptMulti=()=>!B.q.any&&B.q.set.length>1;
+function ptClick(x,btn){if(B.done)return;
+  if(B.hit.includes(x))B.hit=B.hit.filter(y=>y!==x);else B.hit=ptMulti()?[...B.hit,x]:[x];
+  $('choices').querySelectorAll('.pc[data-e]').forEach(b=>b.classList.toggle('sel',B.hit.includes(b.dataset.e)));
+  $('ptOk').disabled=!B.hit.length;if(B.hit.length&&!ptMulti())setCur($('ptOk'))}
+function ptOk(){if(B.done||!B.hit.length)return;const h=B.hit,set=B.q.set;if(B.st==='cave'){B.ptUsed=B.ptUsed||[];h.forEach(x=>B.ptUsed.includes(x)||B.ptUsed.push(x))}
+  const ok=B.q.any?h.length===1&&set.includes(h[0]):h.length===set.length&&h.every(x=>set.includes(x));
+  $('choices').querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.remove('sel');const e=b.dataset.e;if(!e)return;
+    if(B.q.any?(ok?h.includes(e):set.includes(e)):set.includes(e))b.classList.add('ok');else if(h.includes(e))b.classList.add('ng')});
+  const nm=x=>`${x}（${EL[x].n}）`,miss=B.q.any?[]:set.filter(x=>!h.includes(x));
+  resolve(ok,ok?'':`<br>あなたがえらんだのは ${h.map(nm).join('・')}。${miss.length&&!B.q.any?`（たりない元素：${miss.map(nm).join('・')}）`:''}`)}
+/* damage effect drawn over the partner: ordinary monsters scratch, each boss has its own attack */
+const HFX={forest:'scratch',cave:'zap',tower:'xcut',ruins:'beaker',hell:'fire'};
+const LN=(pts,o,i,w,d)=>`<polyline points="${pts}" fill="none" stroke="${o}" stroke-width="${w+2}" stroke-linecap="square" stroke-linejoin="miter" style="animation-delay:${d}s"/><polyline points="${pts}" fill="none" stroke="${i}" stroke-width="${w}" stroke-linecap="square" style="animation-delay:${d}s"/>`;
+const PXR=(rows,x0,y0,pal,cls='',st='')=>`<g class="${cls}" style="${st}">${rows.map((r,y)=>[...r].map((c,x)=>pal[c]?`<rect x="${x0+x}" y="${y0+y}" width="1.02" height="1.02" fill="${pal[c]}"/>`:'').join('')).join('')}</g>`;
+const FLAME=['...1...','..121..','..121..','.12321.','1233321','1233321','.12321.','..111..'];
+const FXSVG={
+ scratch:()=>[[5,7,17,29],[10,4,22,26],[15,1,27,23]].map(([a,b,c,d],i)=>LN(`${a},${b} ${c},${d}`,'#b3122e','#ffffff',1.4,i*.07)).join(''),
+ zap:()=>LN('20,0 13,9 19,11 10,21 16,23 8,32','#5a3cff','#fff8a8',1.6,0)+LN('29,6 24,13 28,15 22,24','#5a3cff','#fff8a8',1.2,.06)+LN('6,4 9,10 5,12 9,18','#5a3cff','#fff8a8',1.2,.1),
+ xcut:()=>LN('3,3 29,29','#1b1838','#e8f4ff',1.6,0)+LN('29,3 3,29','#1b1838','#e8f4ff',1.6,.2)+PXR(['.1.','111','.1.'],15,15,{1:'#fff1a8'},'spk','animation-delay:.32s'),
+ beaker:()=>`<g transform="translate(8,7) scale(2)">${PXR(['K......K','KGGGGGGK','KGGGGGGK','KGWGGGGK','KLLLLLLK','KLWLLLLK','KLLLLLLK','.KKKKKK.'],0,0,{K:'#1b1838',G:'#d7eef5',W:'#ffffff',L:'#7cd67c'},'bkf')}</g>`
+   +[[-13,-11,'#d7eef5'],[12,-13,'#ffffff'],[15,3,'#d7eef5'],[-15,4,'#7cd67c'],[-7,13,'#7cd67c'],[7,13,'#7cd67c'],[0,-15,'#d7eef5'],[-11,-3,'#7cd67c'],[11,9,'#7cd67c'],[-3,6,'#7cd67c']].map(([dx,dy,c],i)=>`<rect class="shd" x="14" y="14" width="${i%3?3:4}" height="${i%3?3:4}" fill="${c}" stroke="#1b1838" stroke-width=".5" style="--dx:${dx}px;--dy:${dy}px"/>`).join(''),
+ fire:()=>[[0,12,0],[11,6,.08],[20,11,.16],[5,18,.24],[16,18,.3]].map(([x,y,d])=>`<g transform="translate(${x},${y}) scale(1.6)">${PXR(FLAME,0,0,{1:'#e5384f',2:'#ff8a3d',3:'#fff1a8'},'flm',`animation-delay:${d}s`)}</g>`).join('')};
+function hitFx(){const pa=$('pa');if(!pa||!pa.offsetParent)return;const t=B.boss&&HFX[B.st]||'scratch',d=document.createElement('div');d.className='hfx '+t;
+  d.style.cssText=`left:${pa.offsetLeft}px;top:${pa.offsetTop}px;width:${pa.offsetWidth}px;height:${pa.offsetHeight}px`;
+  d.innerHTML=`<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">${FXSVG[t]()}</svg>`;pa.parentNode.appendChild(d);
+  setTimeout(()=>se(t),120);if(t==='zap'){anim(pa,'zapped');setTimeout(()=>pa.classList.remove('zapped'),500)}setTimeout(()=>d.remove(),1000)}
+/* ---------- sound: chiptune BGM and effects made with Web Audio (no files). Off until the player turns it on ---------- */
+const AU={ctx:null,bg:null,se:null,trk:null,step:0,next:0,nb:null};
+const BGV=[0,.035,.07,.12],SEV=[0,.07,.14,.24];
+function auInit(){if(AU.ctx)return AU.ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+  try{AU.ctx=new C()}catch(e){return null}AU.bg=AU.ctx.createGain();AU.se=AU.ctx.createGain();AU.bg.connect(AU.ctx.destination);AU.se.connect(AU.ctx.destination);auVol();return AU.ctx}
+function auVol(){if(AU.ctx){AU.bg.gain.value=BGV[S.snd.bgm]||0;AU.se.gain.value=SEV[S.snd.se]||0}}
+function tone(f,t,d,type,v,dst,f2){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v,t+d*.65);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(dst);o.start(t);o.stop(t+d+.03)}
+function hiss(t,d,v,dst,fq=3000,fq2){const c=AU.ctx;if(!AU.nb){const b=c.createBuffer(1,c.sampleRate,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;AU.nb=b}
+  const sr=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();sr.buffer=AU.nb;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(fq,t);if(fq2)f.frequency.exponentialRampToValueAtTime(fq2,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);sr.connect(f);f.connect(g);g.connect(dst);sr.start(t,Math.random()*.5);sr.stop(t+d+.03)}
+const mf=n=>{const m=n.match(/^([A-G])(#|b)?(\d)$/),k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*2**((k+12*(+m[3]+1)-69)/12)};
+/* tracks: melody one token per 8th note ("-" holds, "." rests), bass one token per quarter note, drums k/s/h per 8th */
+const TRK_SRC={
+ title:{bpm:132,mel:'C5 . E5 G5 C6 - B5 G5 | A5 - F5 A5 G5 - E5 . | F5 . A5 C6 B5 - G5 B5 | C6 - - . G5 . . . | E5 . G5 C6 E6 - D6 C6 | B5 - A5 . G5 - E5 . | F5 E5 D5 F5 E5 - D5 . | C5 - - - . . . .',bas:'C3 G3 C3 G3 | F2 C3 F2 C3 | F2 C3 G2 D3 | C3 G3 E3 G3 | A2 E3 A2 E3 | E2 B2 C3 G3 | D3 A3 G2 D3 | C3 G2 C3 .',drm:'k.h.s.h.'},
+ forest:{bpm:116,mel:'D5 . G5 A5 B5 - A5 G5 | E5 - G5 . D5 - . . | C5 . E5 G5 A5 - G5 E5 | D5 - - - . . . . | D5 . G5 A5 B5 - D6 B5 | C6 - B5 A5 G5 - E5 . | C5 E5 G5 B5 A5 - F#5 A5 | G5 - - - . . . .',bas:'G2 D3 G2 D3 | C3 G3 C3 G3 | C3 G3 A2 E3 | D3 A3 D3 F#3 | G2 D3 G2 D3 | C3 G3 E3 B2 | A2 E3 D3 F#3 | G2 D3 G2 .',drm:'k...s...'},
+ cave:{bpm:100,mw:'triangle',mel:'A4 . C5 . E5 . D5 C5 | B4 - - . G4 . . . | A4 . C5 . E5 . G5 F5 | E5 - - - . . . . | F5 . E5 . D5 . C5 B4 | C5 - A4 . . . E4 . | F4 . A4 . B4 . G#4 . | A4 - - - . . . .',bas:'A2 E3 A2 E3 | G2 D3 G2 D3 | F2 C3 F2 C3 | E2 B2 E2 G#2 | D3 A3 D3 A3 | A2 E3 A2 E3 | F2 C3 E2 B2 | A2 E3 A2 .',drm:'h...h.h.',echo:1},
+ tower:{bpm:126,mel:'D5 . D5 E5 F#5 . A5 . | G5 F#5 E5 . A4 . . . | B4 . B4 C#5 D5 . F#5 . | E5 - - - . . . . | D5 . D5 E5 F#5 . A5 . | B5 A5 G5 F#5 E5 . G5 . | F#5 . E5 . D5 . C#5 . | D5 - - - . . . .',bas:'D3 A3 D3 A3 | G2 D3 A2 E3 | B2 F#3 G2 D3 | A2 E3 A2 C#3 | D3 A3 D3 A3 | G2 D3 G2 D3 | A2 E3 A2 E3 | D3 A2 D3 .',drm:'k.h.s.hh'},
+ ruins:{bpm:108,mel:'E5 . F5 . G#5 . A5 . | G#5 F5 E5 . . . B4 . | C5 . D5 . E5 . F5 E5 | D5 - - - . . . . | E5 . F5 . G#5 . B5 . | A5 G#5 F5 E5 D5 . C5 . | B4 . C5 . D5 . F5 . | E5 - - - . . . .',bas:'E2 B2 E2 B2 | F2 C3 F2 C3 | A2 E3 A2 E3 | D3 A3 G#2 E3 | E2 B2 E2 B2 | D3 A3 F2 C3 | G2 D3 F2 C3 | E2 B2 E2 .',drm:'k..hs.h.'},
+ hell:{bpm:138,mel:'D5 D5 . A4 D5 F5 E5 D5 | C#5 - A4 - . . . . | D5 D5 . A4 F5 G5 A5 G5 | F5 - E5 - . . . . | Bb5 . A5 . G5 . F5 . | E5 F5 G5 . A4 . . . | Bb4 . C#5 . E5 . G5 . | F5 - E5 - D5 - . .',bas:'D2 D3 D2 D3 | A2 A3 A2 A3 | D2 D3 D2 D3 | A2 C#3 A2 E3 | Bb2 F3 Bb2 F3 | C3 G3 C3 G3 | G2 D3 A2 E3 | D2 A2 D2 .',drm:'k.hkk.sh'},
+ boss:{bpm:150,mel:'C5 . C5 Eb5 . G5 F5 Eb5 | D5 . B4 . G4 . . . | C5 . C5 Eb5 . G5 Ab5 G5 | F5 - - - . . . . | Ab5 . G5 . F5 . Eb5 . | D5 Eb5 F5 . G5 . . . | Ab5 G5 F5 Eb5 D5 C5 B4 D5 | C5 - - - . . . .',bas:'C2 C3 C2 C3 | G2 G3 G2 G3 | C2 C3 C2 C3 | F2 F3 F2 F3 | Ab2 Ab3 Ab2 Ab3 | Bb2 Bb3 Bb2 Bb3 | Ab2 F2 G2 G3 | C2 G2 C2 .',drm:'khskkhsh'},
+ final:{bpm:168,mw:'sawtooth',mel:'E5 . E5 B4 E5 G5 F#5 E5 | D#5 - B4 - . . E5 F#5 | G5 . G5 E5 G5 B5 A5 G5 | F#5 - D#5 - B4 - . . | E5 . E5 B4 E5 G5 F#5 E5 | D5 - A4 - . . D5 E5 | C5 . E5 G5 C6 - B5 A5 | B5 - - - . . . . | C6 - - B5 A5 - G5 - | A5 - - G5 F#5 - E5 - | D5 - - E5 F#5 - A5 - | G5 - F#5 - D#5 - B4 - | E5 G5 B5 E6 D6 C6 B5 A5 | G5 F#5 E5 D5 C5 B4 A4 B4 | C5 . C5 . D5 . D#5 . | E5 - - - . . . .',har:'B4 - - - - - - - | F#4 - - - - - - - | B4 - - - - - - - | B4 - - - - - - - | G4 - - - - - - - | F#4 - - - - - - - | E4 - - - G4 - - - | D#5 - - - F#4 - - - | E5 - - - C5 - - - | E5 - - - B4 - - - | A4 - - - D5 - - - | B4 - - - F#4 - - - | B4 - - - A4 - - - | B4 - - - E4 - - - | G4 . G4 . A4 . F#4 . | G4 - - - . . . .',bas:'E2 E3 E2 E3 | B1 B2 B1 B2 | E2 E3 E2 E3 | B1 B2 B1 D#3 | E2 E3 E2 E3 | D2 D3 D2 D3 | C2 C3 C2 C3 | B1 B2 B1 B2 | A2 E3 A2 E3 | C2 G2 C2 G2 | D2 A2 D2 A2 | B1 F#2 B1 D#3 | E2 E3 C2 C3 | G2 D3 A2 E3 | C2 C3 B1 B2 | E2 B2 E2 .',drm:'kkhskkhskkhskhss'},
+ end:{bpm:96,mel:'C5 - F5 - A5 - G5 F5 | E5 - G5 - C5 - - - | D5 - F5 - Bb5 - A5 G5 | A5 - - - - - . . | Bb5 - A5 - G5 - F5 E5 | D5 - G5 - E5 - C5 - | F5 - A5 - G5 - E5 - | F5 - - - - - . .',bas:'F2 C3 A3 C3 | C3 G3 E3 G3 | Bb2 F3 D3 F3 | F2 C3 A3 C3 | Bb2 F3 C3 G3 | G2 D3 C3 G3 | Bb2 F3 C3 G3 | F2 C3 F2 .',drm:'k.......'}};
+const TRK={};
+Object.entries(TRK_SRC).forEach(([id,t])=>{const tk=x=>x.replace(/\|/g,' ').trim().split(/\s+/),m=tk(t.mel),b=tk(t.bas),n=m.length,ev=Array.from({length:n},()=>[]),k=2**((t.tr||0)/12);
+  m.forEach((x,i)=>{if(x==='-'||x==='.')return;let l=1;while(m[i+l]==='-')l++;ev[i].push([mf(x)*k,l,t.mw||'square',.32])});
+  if(t.har)tk(t.har).forEach((x,i)=>{if(x==='-'||x==='.')return;let l=1;while(tk(t.har)[i+l]==='-')l++;ev[i].push([mf(x)*k,l,'square',.13])});
+  b.forEach((x,i)=>{if(x!=='.')ev[i*2].push([mf(x)*k,1.8,'triangle',.55])});
+  TRK[id]={bpm:t.bpm,n,ev,drm:t.drm||'',echo:t.echo}});
+function bgmTick(){const c=AU.ctx;if(!c||!AU.trk||!S.snd.bgm||c.state!=='running')return;const T=TRK[AU.trk],sd=60/T.bpm/2;
+  if(AU.next<c.currentTime-.2)AU.next=c.currentTime+.05;
+  while(AU.next<c.currentTime+.15){const i=AU.step%T.n,t=AU.next;
+    T.ev[i].forEach(([f,l,w,v])=>{tone(f,t,l*sd*.95,w,v,AU.bg);if(T.echo&&w!=='triangle'||T.echo&&v<.5)tone(f,t+sd*1.5,l*sd*.8,w,v*.3,AU.bg)});
+    const d=T.drm[i%T.drm.length];if(d==='k')tone(150,t,.12,'sine',.9,AU.bg,40);else if(d==='s')hiss(t,.11,.5,AU.bg,1800);else if(d==='h')hiss(t,.04,.25,AU.bg,8000);
+    AU.next+=sd;AU.step++}}
+setInterval(bgmTick,40);
+function bgmFor(){const v=document.body.dataset.v;
+  if(v==='adv'&&B.st&&B.st!=='review'&&B.en){if(B.boss&&B.st==='hell'&&B.over&&B.hp<=0)return 'end';return B.boss?(B.st==='hell'?'final':'boss'):B.st}
+  return 'title'}
+function bgmSync(force){const id=bgmFor();if(id===AU.trk&&!force)return;AU.trk=id;AU.step=0;if(AU.ctx)AU.next=AU.ctx.currentTime+.08}
+const SE={
+ click:t=>tone(1500,t,.03,'square',.18,AU.se),
+ ok:t=>[1047,1319,1568,2093].forEach((f,i)=>tone(f,t+i*.06,.09,'square',.45,AU.se)),
+ ng:t=>{tone(220,t,.13,'sawtooth',.4,AU.se);tone(165,t+.14,.24,'sawtooth',.4,AU.se)},
+ scratch:t=>[0,.07,.14].forEach(d=>hiss(t+.05+d,.09,1,AU.se,5000,1200)),
+ zap:t=>{for(let i=0;i<12;i++)tone(250+Math.random()*1200,t+.03+i*.03,.03,'square',.35,AU.se)},
+ xcut:t=>{hiss(t,.15,1,AU.se,7000,700);hiss(t+.2,.15,1,AU.se,7000,700);tone(2800,t+.33,.18,'triangle',.4,AU.se)},
+ beaker:t=>{hiss(t,.3,.5,AU.se,600,3000);hiss(t+.32,.28,1,AU.se,5000,2500);[2637,3520,3136,3951].forEach((f,i)=>tone(f,t+.34+i*.05,.06,'triangle',.35,AU.se))},
+ fire:t=>{hiss(t,.75,1,AU.se,350,1600);hiss(t+.12,.6,.7,AU.se,1000,300)},
+ get:t=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,t+i*.08,i===5?.35:.08,'square',.45,AU.se)),
+ clear:t=>[[392,.1],[523,.1],[659,.1],[784,.26],[698,.1],[659,.1],[698,.1],[880,.26],[784,.12],[988,.12],[1047,.6]].reduce((a,[f,d])=>(tone(f,t+a,d*.92,'square',.45,AU.se),tone(f/2,t+a,d*.92,'triangle',.5,AU.se),a+d),0),
+ finale:t=>{const M=[['A4',.12],['C5',.12],['F5',.12],['A5',.36],['G5',.12],['F5',.12],['G5',.12],['C6',.48],['Bb5',.18],['A5',.18],['G5',.18],['F5',.18],['E5',.18],['G5',.18],['C6',.36],['D6',.24],['C6',.24],['Bb5',.24],['A5',.24],['G5',.36],['A5',.12],['F5',1.5]],
+   C=[['F2','C5',.72],['C3','E5',.84],['Bb2','D5',.72],['C3','E5',.72],['Bb2','F5',.96],['C3','E5',.48],['F2','A4',1.5]];
+   M.reduce((a,[n,d])=>(tone(mf(n),t+a,d*.92,'square',.42,AU.se),a+d),0);
+   C.reduce((a,[b,h,d],i)=>{tone(mf(b),t+a,d*.95,'triangle',.55,AU.se);tone(mf(h),t+a,d*.9,'square',.16,AU.se);tone(150,t+a,.14,'sine',.8,AU.se,45);if(i===6){tone(mf('C5'),t+a,d*.9,'square',.14,AU.se);hiss(t+a,1.2,.5,AU.se,6000,2500);[1397,1760,2093,2794].forEach((f,j)=>tone(f,t+a+.2+j*.07,.1,'triangle',.3,AU.se))}return a+d},0);
+   for(let i=0;i<6;i++)hiss(t+3.84+i*.05,.05,.35,AU.se,1800);return 6},
+ boss:t=>[110,104,98,92].forEach((f,i)=>tone(f,t+i*.2,.22,'sawtooth',.5,AU.se)),
+ ko:t=>[392,330,262,196].forEach((f,i)=>tone(f,t+i*.16,.17,'square',.4,AU.se))};
+function se(id){if(!S.snd||!S.snd.se||!auInit())return 0;if(AU.ctx.state!=='running')AU.ctx.resume();return SE[id](AU.ctx.currentTime+.01)||0}
+/* browsers allow sound only after a tap or key press */
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(S&&S.snd&&(S.snd.bgm||S.snd.se)&&auInit()&&AU.ctx.state!=='running')AU.ctx.resume()},true));
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!b.classList.contains('ch')&&b.id!=='padOk'&&b.id!=='ptOk')se('click')},true);
+function sndDlg(){const row=(k,lab)=>`<div class="srow"><b>${lab}</b>${['なし','小','中','大'].map((t,i)=>`<button class="sbtn ${S.snd[k]===i?'on':''}" data-sk="${k}" data-sv="${i}">${t}</button>`).join('')}</div>`;
+  $('dlg').innerHTML=`<div class="dbox sbox"><h3>おとの設定</h3>${row('bgm','BGM')}${row('se','効果音')}<button class="quit" id="sX">とじる</button></div>`;$('dlg').hidden=false}
+function sndIcon(){const on=S.snd.bgm||S.snd.se;['hSnd','qSnd'].forEach(id=>{const b=$(id);if(b){b.classList.toggle('mute',!on);b.title=on?'おとの設定（いまは音あり）':'おとの設定（いまは音なし）'}})}
+function resolve(ok,yours=''){
+  if(B.done)return;B.done=true;setTimeout(()=>B.lead='',0);{const sk=String(B.q.key).split('|')[0];S.qn=S.qn||{};S.qn[sk]=(S.qn[sk]||0)+1}if(B.q.fmt==='pt')ptReveal();
+  let extra='',extra2='';const key=B.q.key;
+  if(!ok){S.miss[key]=(S.miss[key]||0)+1;S.weak[key]=1;if(B.st!=='review'&&S.run)S.run.miss=1}
+  if(B.st==='review'){B.qi++;se(ok?'ok':'ng');if(ok){delete S.weak[key];B.got++;B.hp--;S.stk++;anim($('pa'),'lunge');setTimeout(()=>anim($('en'),'shake'),180);$('pop').textContent='HIT!';anim($('pop'),'popup');extra='<br>にがてを1つこくふく！'}else{S.stk=0;anim($('pa'),'shake');hitFx();extra='<br>解説を読んで覚えよう。この問題はにがてリストに残ります。'}
+    $('fb').innerHTML=`<b style="color:var(${ok?'--ok':'--ng'})">${ok?'せいかい！':'ざんねん…'}</b>${B.lead||''}${B.q.ex}${yours}${extra}`;FX($('fb'));$('fb').className='fb show';
+    $('go').textContent=B.qi>=B.subj.length?'けっかを見る':'つぎのもんだい';showGo(ok);save();hud();return}
+  if(ok){se('ok');B.hp--;if(B.hp<=0){B.rev=true;setTimeout(()=>{render();anim($('en'),'popup2')},450)}else{const ms=B.boss?'':mystStep().msg;extra2=ms;setTimeout(()=>{$('en').innerHTML=enHTML();anim($('en'),'popup2')},450)}S.stk++;const g=10+Math.min(S.stk,10)*2;S.pts+=g;anim($('pa'),'lunge');setTimeout(()=>anim($('en'),'shake'),180);$('pop').textContent=B.boss&&perk('Na')?'HIT!!':'HIT!';anim($('pop'),'popup');
+    extra=B.hp>0?`<br>${extra2?extra2+' ':''}${B.boss?`あと ${B.hp} 問で ${BS().n}をたおせる！`:`あと ${B.hp} 問正解すればゲット！`}`:B.boss?`<br>${BS().n}をたおした！ ${BS().ally?`おりの中の ${EL[BS().ally].n} を助け出そう！`:'魔界に平和がもどる！'}`:'<br>なぞのモンスターの正体があらわれた！'}
+  else{B.chain=0;se('ng');B.life--;S.stk=0;pickSubj();setTimeout(()=>{$('en').innerHTML=enHTML()},450);anim($('pa'),'shake');hitFx();const back=B.hp<B.max;
+    if(B.boss){const h0=B.hp;B.hp=Math.min(B.max,B.hp+(Math.random()<0.7?1:2));extra=B.life>0?`<br>${B.hp>h0?`${BS().n}が ${B.hp-h0} 回復した！`:''}あと ${B.hp} 問で ${BS().n}をたおせる！`:''}
+    else{B.hp=Math.min(B.max,B.hp+1);extra=B.life>0?`<br>${back?'モンスターのHPが1回復した！':''}あと ${B.hp} 問正解すればゲット！`:''}}
+  /* active mode boss: 3 right answers in a row before it attacks make it flinch, and its attack gauge empties */
+  if(ok&&B.boss&&B.hp>0&&S.mode==='active'){B.chain=(B.chain||0)+1;if(B.chain>=3){B.chain=0;B.atb=0;$('atb').style.width='0%';setTimeout(()=>{$('pop').textContent='ひるんだ！';anim($('pop'),'popup');anim($('en'),'shake')},650);extra+=`<br><b class="flinch">3問連続正解！ ${BS().n}がひるんだ！ こうげきゲージが0にもどった。</b>`}
+    else extra+=`<br><span class="note">あと ${3-B.chain}問 連続で正解すると、${BS().n}がひるむ！</span>`}
+  $('fb').innerHTML=`<b style="color:var(${ok?'--ok':'--ng'})">${ok?'せいかい！':'ざんねん…'}</b>${B.lead||''}${B.q.ex}${yours}${extra}`;FX($('fb'));$('fb').className='fb show';
+  if(B.life<=0)setTimeout(()=>$('ko').className='ko show',450);
+  $('go').textContent=B.hp<=0?(B.boss?(BS().ally?'たすけだす！':'エンディングへ'):'つかまえる！'):B.life<=0?'けっかを見る':'つぎのもんだい';showGo(ok);
+  save();hud();
+}
+function finish(){B.over=1;battling(false);setTimeout(()=>{bgmSync();if(B.st!=='review'){const fin=B.boss&&B.st==='hell'&&B.hp<=0,d=se(B.hp<=0?(B.boss?(fin?'finale':'clear'):'get'):'ko');if(fin&&d&&AU.ctx)AU.next=AU.ctx.currentTime+d}},0);
+  if(B.st==='review'){const left=Object.keys(S.weak).length;$('prompt').style.display='none';$('choices').style.display='none';$('fb').className='fb';$('go').className='go';
+    $('result').innerHTML=`<div class="big">${spr(S.partner)}</div><h2>にがてを ${B.got} / ${B.subj.length} 問こくふく！</h2><p class="note">${left?`にがてリストに残っている問題：${left}問。`:'にがてリストはからっぽ！すばらしい！'}</p>${left?'<button class="go show" id="again">もう一度復習する</button>':''}<button class="go show alt" id="toTitle">タイトルへもどる</button>`;
+    $('result').className='result show';setCur($('again')||$('toTitle'));save();hud();return}
+  const win=B.hp<=0,k=B.boss&&BOSSES[B.st].ally?'e:'+BOSSES[B.st].ally:B.en,nm=obj(k).n,isNew=!has(k);
+  const bk=B.boss?B.en:null,bkNew=bk&&bk!==k&&!has(bk);if(win){gain(k);if(bk&&bk!==k)gain(bk)}
+  if(win&&B.boss){const st=B.st,sn=ST.find(t=>t.id===st).n,i=ST.findIndex(t=>t.id===st),nx=ST[i+1],first=!S.clear[st],perf=!S.run.miss;
+    S.clear[st]=1;if(perf)S.perfect[st]=1;S.run=null;const al=BOSSES[st].ally,newAl=al&&!S.ally[al];if(al)S.ally[al]=1;S.bk[st]=(S.bk[st]||0)+1;const[a,b,c]=starsOf(st);
+    $('prompt').style.display='none';$('choices').style.display='none';$('fb').className='fb';$('go').className='go';
+    const clr=`<p>${starHTML(st)}</p><ul class="clr note"><li>${a?'★':'☆'} ステージをクリア</li><li>${b?'★':'☆'} このステージのモンスターをコンプリート（${pool(st).filter(has).length} / ${pool(st).length}）</li><li>${c?'★':'☆'} 1回もまちがえずにクリア${perf?'（今回たっせい！）':''}</li></ul>`,fr=Object.keys(PERK).filter(x=>S.ally[x]);
+    if(!al)$('result').innerHTML=`<div class="big fam">${famSVG()}</div><h2>ゲームクリア！</h2><p class="note">アボガドラゴンをたおし、元素の世界に平和がもどった！<br>これまでに助けた なかまたち（${fr.map(x=>EL[x].n).join('・')}）が かけつけて、いっしょに よろこんでいる！${isNew?`<br>（ボスが持っていた ${label(k)} ${nm} もゲット）`:''}</p><p class="note"><b>元素 → イオン → 化学式 → 多原子イオン → 化学反応。</b><br>化学の基本をめぐる旅を、さいごまでやりとげた。おめでとう！</p>${clr}<button class="go show" id="again">もう一度${sn}を歩く</button><button class="go show alt" id="toRes">せいせきを見る</button><button class="go show alt" id="toTitle">タイトルへもどる</button>`;
+    else $('result').innerHTML=`<div class="big">${elSVG(EL[al])}</div><h2>ステージクリア！</h2><p class="note">ボスの ${BS().n}をたおして、おりにつかまっていた ${EL[al].n}（${al}）を助け出した！ ${sn}をクリア！${isNew?'（ずかんに新しく登録）':''}${bkNew?`<br>（ボスが持っていた ${label(bk)} ${obj(bk).n} もゲット）`:''}</p>${newAl?`<p class="note"><b>${EL[al].n}（${al}）が あいぼうに えらべるようになった！</b><br>特長：${PERK[al][0]}（${PERK[al][1]}）</p>`:''}<p>${starHTML(st)}</p><ul class="clr note"><li>${a?'★':'☆'} ステージをクリア</li><li>${b?'★':'☆'} このステージのモンスターをコンプリート（${pool(st).filter(has).length} / ${pool(st).length}）</li><li>${c?'★':'☆'} 1回もまちがえずにクリア${perf?'（今回たっせい！）':''}</li></ul>${first&&nx?`<p class="note"><b>${nx.n}</b>が解放された！</p>`:''}${nx?`<button class="go show" id="nextSt">${nx.n}へ</button>`:''}<button class="go show ${nx?'alt':''}" id="again">もう一度${sn}を歩く</button><button class="go show alt" id="toTitle">タイトルへもどる</button>`;
+    $('result').className='result show';setCur($('nextSt')||$('again'));save();hud();stages();return}
+  if(win)S.run.node++;const healed=win&&B.life<B.lmax;if(healed)B.life++;S.run.life=win?B.life:null;   /* hearts carry over along the road; after running away, the battle is retried with full hearts */
+  const info=infoOf(k);
+  $('prompt').style.display='none';$('choices').style.display='none';$('fb').className='fb';$('go').className='go';
+  $('result').innerHTML=win?`<div class="big">${spr(k)}</div><h2>${nm} をつかまえた！</h2><p class="note">${isNew?'ずかんに新しく登録！':'もう持っているモンスター。'} ${info}</p><p class="note">のこりのハート <span class="hl">${'♥'.repeat(B.life)}${'♡'.repeat(B.lmax-B.life)}</span>（${healed?'つかまえたので1つ回復！':'満タンのまま'}次のバトルへ）</p><button class="go show" id="again">${S.run.node===ROADN(B.st)-1?'ボスへすすむ！':`つぎのバトルへ（道のり ${S.run.node+1}/${ROADN(B.st)}）`}</button><button class="go show alt" id="toTitle">タイトルへもどる</button>`
+    :`<div class="big">${spr(S.partner)}</div><h2>にげられちゃった…</h2><p class="note">解説を読んでもう一度チャレンジ。まちがえた問題こそ覚えるチャンス！<br>もう一度たたかうと、ハートは全回復する。</p><button class="go show" id="again">もう一度たたかう</button><button class="go show alt" id="toTitle">タイトルへもどる</button>`;
+  $('result').className='result show';setCur($('again'));save();hud();stages();
+}
+/* stage bosses: monsters from モル計算クエスト holding one of our friends captive (32x32 dot sprites) */
+const MQ_PAL={X:'#1a1030',W:'#ffffff',K:'#111111',M:'#3a0d1f',Y:'#ffd34d',R:'#e5384f',G:'#d7eef5',S:'#c8d0dc'};
+const BOSSES={
+ forest:{n:'モルモット',ally:'O',desc:'「モル」の ひびきが すきで あつまってきた。けんきゅうしつの にんきもの。',intro:'はなを ひくひく させている。',pal:{O:'#fbf3e6',B:'#b07a45',P:'#f4a3b4',H:'#ffffff',d:'#c9b8a0'},px:[
+'................................','................................','................................','................................','................................','................................','................................',
+'......X..................X......','....XXBXX..............XXBXX....','...XBBBBBXXXXXXXXXXXXXXBBBBBX...','...XBBPBBXOOHOOOOOOOOOXBBPBBX...','...XBPPPBOHHHHHOOOOOOOOBPPPBX...','...XBBPBBBOOHOOOOOOOOOBBBPBBX...',
+'....XOBBBBBBBOOOOOOBBBBBBBOX....','...XOBBBWWWBBBOOOOBBBWWWBBBOX...','..XOOBBBWWKBBBOOOOBBBWWKBBBOOX..','..XOBBBBWKKBBBBOOBBBBWKKBBBBOX..','.XOOOBBBBBBBBBOOOOBBBBBBBBBOOOX.','.XOOOBBBBBBBBBOOOOBBBBBBBBBOOOX.',
+'.XOOOOdddBBBBOOPPOOBBBBdddOOOOX.','.XOOOOOOddddOOPPPPOOdddOOOOOOOX.','.XOOOOdddOOOOOOPMOOOOOOdddOOOOX.','..XOOOOOddddOMMOMMMOdddOOOOOOX..','..XOOOOOOOOOOOMMMMOOOOOOOOOOOX..','...XOOOOOOOOOOOOOOOOOOOOOOOOX...',
+'....XOOOOOOBBBBBBBBBBOOOOOOX....','.....XOOOBBBBBBBBBBBBBBOOOX.....','......XXBBBBBBBBBBBBBBBBXX......','........XBBBBBBBBBBBBBBXX.......','........XPPPBBBBBBBBBXPPPX......','........XPPPXXXXXXXXXXPPPX......','.........XXX..........XXX.......']},
+ cave:{n:'イオンバット',ally:'Na',desc:'プラスと マイナスの はねで バランスを とって とぶ。でんかの ごうけいは いつも 0。',intro:'はねが パチパチと ひかった！',pal:{O:'#7a4fb3',o:'#9b74cf',P:'#e5484d',p:'#a83236',Q:'#3d7be0',q:'#2a5aa8',M:'#2a0d1f',d:'#3a2650'},px:[
+'................................','....X......................X....','...XYX.....X.......X......XYX...','.X..X.....XOX.....XOX......X.X..','XPX.......XOX....XOOX.......XQX.','XPPXX....XOOOX...XOOX.....XXQQX.',
+'XPPPPX...XOOOOX.XOOOOX...XQQQX..','.XPPPPXX.XOOOXXXXXOOOX.XXQQQQX..','.XPPPPPPXXOXXOOOOOOXOXXQQQQQQX..','.XppppWPPXXOOOOOOOOOOXQQQqqqqqX.','XPPPPPWppppWWWOOOOWWWqqqqqQQQQX.','XPPPWWWWWpOWWKOOOOWWKOqWWWWWQQX.',
+'PPPPPPWpPpOWKKOOOOWKKOqQqQQQQQQX','XPPPPPWPPpOOOOOOOOOOOOqQQqQQQQX.','.XPPppPPpOOOOOooooOOOOOqQQqqQX..','..XpPPPpPPOOOooooooOOOQQqQQQqX..','..XPPPPpPPOOOoMMMMoOOOQQqQQQX...','.XPPPPpPPPOOooWooWooOOQQQqQQQX..',
+'.XPPXXpPPPXOOooooooOOQQQQqXQQX..','..XX..XPPXXOOooooooOOXQQXX.XX...','.......XX..XXOooooOXX.XX........','.X..........XddXXddX.........X..','XYX.........XddXXddX........XYX.','.XYX........XddXXddX.........XYX',
+'XYX..........XX..XX.........XYX.','.X...........................X..','................................','................................','................................','................................','................................','................................']},
+ tower:{n:'シリンダーナイト',ally:'Li',desc:'メスシリンダーの きし。めもりは えきめんの くぼんだ ところ（メニスカス）の したで よむ。',intro:'めもりを ぴしっと あわせた。',pal:{L:'#59c9a5',l:'#9be6cb',H:'#ffffff',B:'#3355aa',k:'#6b8aa0',s:'#9aa6b6',d:'#6b4a3a'},px:[
+'...............XXXRXXX..........','..............XRRRRRRRX.........','.............XRRRRRRRRRX...X....','............XSSSSSSRRRRRX.XSX...','...........XSSSssSSSRRRX..XSSX..','..........XSSSSssSSSSXX...XSWX..',
+'.........XSSSSSssSSSSSX...XSWX..','.........XSSSSSssSSSSSX...XSWX..','........XSKKKKKssKKKKKSX..XSWX..','........XSKKWWKssKWWKKSX..XSWX..','........XSKKKKKssKKKKKSX..XSWX..','........XSSSSSSssSSSSSSX..XSWX..',
+'.XXXXXXXXSSSSSSssSSSSSSX..XSWX..','XBBBBBBBBBXGGGGGGGGGGXX...XSWX..','XBBBBYYBBBXGkkGGGGGHGX....XSWX..','XBBBBYYBBBXGGGGGGGGHGX....XSWX..','XBYYYYYYYYXGkkkGGGGHGX....XSWX..','XBYYYYYYYYXGGGGGGGGHGX....XSWX..',
+'XBBBBYYBBBXGkkGGGGGHGX....XSWX..','XBBBBYYBBBXGlllllllHGX....XSWX..','XBBBBYYBBBXGkkkLLLLHGX....XSWX..','.XBBBYYBBXXGLLLLLLLHGX..XXXSSXX.','..XBBYYBX.XGkkLLLLLHGX.XYYYYYYYX','...XBBBX..XGLLLLLLLHGX.XYYYYYYYX',
+'...XBBBX..XGkkkLLLLHGX..XXXddXX.','....XBX...XGLLLLLLLHGX....XddX..','.....X....XGkkLLLLLHGX....XddX..','.......XXXXGLLLLLLLLGXXXX.XddX..','......XSSssssssssssssssSSXXYYX..','......XSSSSSSSSSSSSSSSSSSX.XX...',
+'......XSSSSSSSSSSSSSSSSSSX......','.......XXXXXXXXXXXXXXXXXX.......']},
+ ruins:{n:'ビーカーゴーレム',ally:'He',desc:'ビーカーが くみあがった きょじん。ビーカーの めもりは めやすで、せいかくな はかりかたには むかない。',intro:'からだが ガラガラと くみあがった！',pal:{G:'#d7eef5',H:'#ffffff',L:'#f08a3c',l:'#ffc08a',b:'#ffd8b0',k:'#6b8aa0',S:'#aab6c4'},px:[
+'................................','................................','.....XXXX.......................','....XSSSSXXXXXXXXXXXXXXXX.......','.....XSSSSSSSSSSSSSSSSSSSX......','......XSSSSSSSSSSSSSSSSSSX......',
+'.......XGGGGGGGGGGGGGGGGX.......','...XXXXXGGGGKKKKKKKKGHGGXXXXX...','..XGGGGXGkkkWKKGGKKWGHGGXGGGGX..','..XHGGGXGGGGWKKGGKKWGHGGXGGGHX..','..XHGGGXGkkGGGGGGGGGGHGGXGGGHX..','..XGGGGXGGGGGGMMMMGGGHGGXGGGGX..',
+'..XSSSSXGkkkGGGGGGGGGHGGXSSSSX..','.XGGGGGXGGGGGGGGGGGGGHGGXGGGGGX.','.XHGGGGXGllllllllllllHlGXGGGGHX.','.XHGGGGXGLLLLLLLLLLLLHLGXGGGGHX.','.XGGGGGXGkkkLLLbLLLLLHLGXGGGGGX.','..XXGXXXGLLLLLLLLLLLbHLGXXXGXX..',
+'.XGHGGGXGkkLbLLLLLLLLHLGXGGGHGX.','.XGGGGGXGLLLLLLLLLLLLHLGXGGGGGX.','XGGLLLGGGkkkLLLLLLbLLHLGGGLLLGGX','.XLLLLLXGLLbLLLLLLLLLHLGXLLLLLX.','.XGLLLGXGkkLLLLLbLLLLHLGXGLLLGX.','..XXGXXXGLLLLLLLLLLLLLLGXXXGXX..',
+'....X..XGGGGGGGGGGGGGGGGX..X....','........XGGGGGGXXGGGGGGX........','........XGGGGGGXXGGGGGGX........','........XGLLLLGXXGLLLLGX........','........XGLLLLGXXGLLLLGX........','.......XSSSSSSSSSSSSSSSSX.......',
+'.......XSSSSSSSSSSSSSSSSX.......','........XXXXXXXXXXXXXXXX........']},
+ hell:{n:'アボガドラゴン',ally:null,desc:'アボカドのたねに 大きな力をひめた りゅう。化学反応の魔界をおさめる ラスボス。',intro:'ほのおの いきで 化学反応を おこす…！',pal:{O:'#4f9d3a',o:'#7cc35a',D:'#2f6b22',d:'#24541a',h:'#9fdc7e',A:'#d9e88a',E:'#3d7a2a',N:'#7a4a22',n:'#a8743f',Y:'#f3e2a0'},px:['.....XYYX..............XYYX.....','......XYYX............XYYX......','......XYYYX...XXXXX..XYYYX......','.X.....XYYYXXXOOOOOXXYYYX.....X.','XDXX...XYYXXOOOOOOOOOYYYX...XXDX','XDDDXX..XXXhhhhOOOOOOOYX..XXDDDX','XDdDDDX..XddddhOOOOddddX.XDDDDdX','XDddDDDXXXOWWKOOOOOKWWOXXDDDDddX','XDddDDDDDXOWWKOOOOOKWWODDDDDDddX','XDdddDDDDDOOOOOOOOOOOOODDDDDdddX','XDdddDDDDDOOOOOOoOOOOOODDDDDdddX','DDddDdDDDDOOOoKoooKoOOODDDDdDddD','DdddDDdDDDDOoooooooooODDDDdDDddd','DdDddDDdDDDDoooooooooDDDDdDDddDd','DdDDdDDdDDDDOMMMMMMMODDDDdDDdDDd','DdDDdDDDdDDOOOWOoOWOOODDdDDDdDDd','DdDDdDDDdDOOOOEEEEEOOOODdDDDdDDd','DdXXdDDDDOOOOEAAAAAEOOOODDDDdXDd','XX..XdDDXOOOEAAAAAAAEOOODDDdX.XX','....XdDXXOOOEAAAAAAAEOOODDDdXXDX','....XdX.XOOEAAAANAAAAEOdXDXdDDDX','.....X..XOOEAAAnNNAAAEOdXX.XDDdX','........XOOEAANnNNNAAEOdX..XODdX','........XOOEAANNNNNAAEOdX..XOOdX','........XOOOEAANNNAAEOOdXX.XOOdX','.........XOOEAAANAAAEOOOOdXOOOdX','........XOOOOEAAAAAEOOOOOOOOOdX.','.......XOOOOOOEEEEEOOOOOOOOOOdX.','.......XOOOOOOOOOOOOOOOOOOOdXX..','........XOOOdXXXXXXXOOOdXXXX....','.......XWXWXWX....XWXWXWX.......','........X.X.X......X.X.X........']}};
+const BS=()=>BOSSES[B.st];
+/* partners H and C are with you from the start; the others are freed from the stage bosses */
+const allyOf=x=>Object.keys(BOSSES).find(st=>BOSSES[st].ally===x);
+/* a partner still held by a boss never shows up as an ordinary monster */
+const lockedA=k=>k[0]==='e'&&!!allyOf(k.slice(2))&&!S.ally[k.slice(2)];
+function molSVG(m){const pal={...MQ_PAL,...m.pal};let r='';
+  m.px.forEach((row,y)=>{for(let x=0;x<row.length;){const c=pal[row[x]];let e=x+1;while(e<row.length&&row[e]===row[x])e++;if(c)r+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${c}"/>`;x=e}});
+  return `<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+/* the enemy box: a boss stands with the captive friend in a cage at its feet; once beaten, only the freed friend remains */
+function enHTML(){if(!B.boss||B.st==='review')return B.rev?spr(B.en):mystSVG();
+  if(!BS().ally)return B.rev?`<div class="freed fam">${famSVG()}</div>`:`<div class="bossW">${molSVG(BS())}</div>`;
+  return B.rev?`<div class="freed">${elSVG(EL[BS().ally])}</div>`:`<div class="bossW">${molSVG(BS())}<div class="cage">${elSVG(EL[BS().ally])}</div></div>`}
+const famSVG=()=>Object.keys(PERK).filter(x=>S.ally[x]).map(x=>elSVG(EL[x])).join('');
+function bossIn(){const o=$('bin');const a=BS().ally&&EL[BS().ally];o.innerHTML=`${BS().n}が あらわれた！<small>${BS().intro}<br>${a?`${S.ally[a.s]?'また ':''}${a.n}（${a.s}）が おりに つかまっている！`:'化学反応の魔界の王だ！ たおして魔界に平和をとりもどそう！'}</small>`;o.className='ko bin show';clearTimeout(bossIn.t);bossIn.t=setTimeout(()=>o.className='ko bin',2600)}
+const MYST={s:'?',n:'？',k:'non',h:0,q:0,c:'#b9a6d9',f:''};
+/* the hidden monster shows a little more after each correct answer; never what a later question asks */
+const MC={forest:'#9b8fd6',cave:'#6f7fe0',tower:'#e39b55',ruins:'#3fb3a8',hell:'#c0506e'};
+function mystStep(){const k=B.en,st=B.max-B.hp,o=obj(k),col=k[0]==='e'?o.c:EL[o.r[0][0]].c,sym=k[0]==='e'&&B.st!=='cave';
+  /* what can be shown, in order; never what a later question asks */
+  const R_=B.st==='forest'?[[m=>m.k=o.k,'体の形が見えてきた！'],[m=>m.h=o.h,o.h?'手（でっぱり）の数が見えてきた！':'手（でっぱり）はないみたい…'],[m=>m.c=col,'体の色が見えてきた！']]
+    :[[m=>m.c=col,'体の色が見えてきた！'],...(sym?[[m=>m.s=o.s,'おなかに元素記号が見えてきた！']]:[])];
+  const n=x=>Math.min(R_.length,Math.round(x*R_.length/Math.max(1,B.max-1))),r=n(st),m={...MYST,c:MC[B.st]};
+  R_.slice(0,r).forEach(([f])=>f(m));
+  let msg=st===0?'':r>n(st-1)?R_.slice(n(st-1),r).map(x=>x[1]).join(' '):'まだまだ！';
+  if(st>0&&B.hp===1)msg=(msg==='まだまだ！'?'':msg+' ')+'正体まであと1問！';
+  return{m,msg}}
+const mystSVG=()=>elSVG(mystStep().m);
+function render(){
+  if(B.st==='review'){$('road').innerHTML='';$('en').classList.remove('boss');$('bg').innerHTML=bgStrip('cave');$('en').innerHTML=elSVG({...MYST,c:'#8d8aa6',h:4});$('pa').innerHTML=spr(S.partner);$('enName').textContent='にがて';$('enKind').innerHTML='<span class="kind k-unk">ふくしゅう</span>';$('paName').textContent=label(S.partner);$('qStage').textContent='にがて復習：';hud();return}
+  const k=B.en,e=k[0]==='e';
+  $('bg').innerHTML=bgStrip(B.st);$('en').innerHTML=enHTML();$('pa').innerHTML=spr(S.partner);
+  $('enName').textContent=!B.rev?'なぞのモンスター':`${label(k)} ${obj(k).n}`;
+  const kd=kindOf(k);$('enKind').innerHTML=B.rev?`<span class="kind k-${kd}">${kindJ[kd]}</span>`:'<span class="kind k-unk">？？</span>';
+  $('paName').textContent=label(S.partner);
+  $('qStage').textContent=ST.find(s=>s.id===B.st).n+'：';
+  $('en').classList.toggle('boss',!!B.boss);
+  $('ko').className='ko';const nd=S.run?S.run.node:B.boss&&B.hp<=0?ROADN(B.st):0;$('road').innerHTML='<span class="rl">道のり</span> '+Array.from({length:ROADN(B.st)},(_,i)=>`<i class="${i<nd?'done':i===nd?'now':''} ${i===ROADN(B.st)-1?'boss':''}">${i===ROADN(B.st)-1?'ボス':''}</i>`).join('');
+  if(B.boss&&B.rev&&!BS().ally){$('enName').textContent='なかまたち';$('enKind').innerHTML='<span class="kind k-boss">なかま</span>'}
+  else if(B.boss&&B.rev){const a=EL[BS().ally];$('enName').textContent=`${a.s} ${a.n}`;$('enKind').innerHTML='<span class="kind k-boss">なかま</span>'}
+  if(B.boss&&!B.rev){$('enName').textContent=BS().n;$('enKind').innerHTML='<span class="kind k-boss">ボス</span>'}
+  hud();
+}
+function hud(){
+  if(B.en){$('enHp').style.width=(B.hp/B.max*100)+'%';$('hearts').textContent='♥'.repeat(Math.max(B.life,0))+'♡'.repeat((B.lmax||5)-Math.max(B.life,0))}
+}
+const unlocked=i=>i===0||S.clear[ST[i-1].id]||S.unl[ST[i].id]||!!(S.teach&&S.teach.st);
+const hasAl=x=>!!(S.ally[x]||(S.teach&&S.teach.al));
+const starsOf=id=>[!!S.clear[id],pool(id).every(has),!!S.perfect[id]];
+/* partners chosen on the title screen, each with a strength */
+const LIFE=()=>perk('He')?7:5;
+const PERK={H:['選択肢に強い','選択肢の問題で、まちがいが1つ消えて3択になる'],C:['入力パッドに強い','入力パッドでまちがえても、1バトルに1回だけ入力し直せる'],O:['周期表に強い','周期表の問題で、答えのある周期（横の行）が光る'],Na:['ボスに強い','ボス戦で攻撃力アップ！9問ではなく6問（各2問）でたおせる'],He:['守りに強い','ハートが7つになる（ふつうは5つ）'],Li:['すばやさに強い','アクティブモードで、敵がこうげきしてくるまでの時間が10秒のびる']};
+const perk=x=>S.partner==='e:'+x;
+function partners(){$('tPart').innerHTML=Object.entries(PERK).map(([x,[a,b]])=>{const ok=hasAl(x),st=allyOf(x),sn=st&&ST.find(t=>t.id===st).n;
+    return ok?`<button class="pcard ${perk(x)?'on':''}" data-pt="${x}"><div class="pi">${elSVG(EL[x])}</div><div class="pt"><b>${EL[x].n}（${x}）</b><span class="pk">${a}</span><small>${b}</small></div></button>`
+      :`<button class="pcard locked" disabled><div class="pi">${elSVG(EL[x])}</div><div class="pt"><b>？？？</b><span class="pk">${sn}のボスにつかまっている</span><small>ボスをたおして助けると、あいぼうにできる</small></div></button>`}).join('');const cur=Object.keys(PERK).find(perk);$('tPDesc').innerHTML=cur?`<b>${EL[cur].n}</b>：${PERK[cur][1]}`:'上から「あいぼう」をえらぼう。'}
+const starHTML=id=>`<span class="stars">${starsOf(id).map(x=>x?'★':'<span class="off">★</span>').join('')}</span>`;
+function stages(){
+  const got=id=>pool(id).filter(has).length;
+  $('tStages').innerHTML=ST.map((s,i)=>{const lock=!unlocked(i),n=pool(s.id).length,run=S.run&&S.run.st===s.id?S.run.node:0;return `<button class="stc" data-s="${s.id}" ${lock?'disabled':''}><div class="th">${bgSVG(s.id,360)}</div><div class="tx"><b>${s.n}</b><small>${s.d}</small><span class="st">${lock?`<span>${ST[i-1].n}を</span><span>クリアで解放</span>`:`<span class="stars">${starHTML(s.id)}</span><span>ゲット ${got(s.id)} / ${n}</span>${run?`<span>道のり ${run}/${ROADN(s.id)}</span>`:''}`}</span></div></button>`}).join('');
+}
+
+/* ---------- lab ---------- */
+let F={a:null,na:1,b:null,nb:1};
+function lab(){
+  const own=E.filter(e=>S.owned[e.s]);
+  $('chips').innerHTML=own.map(e=>`<button class="chip ${F.a===e.s||F.b===e.s?'sel':''}" data-e="${e.s}">${elSVG(e)}${e.s} ${e.n}</button>`).join('');
+  const slot=(s,n,key)=>s?`<div class="slot">${elSVG(EL[s])}<div class="step"><button data-st="${key}" data-d="-1" aria-label="へらす">−</button><output>${n}</output><button data-st="${key}" data-d="1" aria-label="ふやす">＋</button></div><span class="note">手 ${EL[s].h}本 × ${n}</span></div>`:`<div class="slot"><span class="note">素材を選んでね</span></div>`;
+  $('slots').innerHTML=slot(F.a,F.na,'na')+'<span class="plus">＋</span>'+slot(F.b,F.nb,'nb');
+  const ta=F.a?EL[F.a].h*F.na:0,tb=F.b?EL[F.b].h*F.nb:0,mx=Math.max(ta,tb,4);
+  const row=(s,t,c)=>`<div class="brow"><span>${s||'—'}</span><div class="bar"><i style="width:${t/mx*100}%;background:${c}"></i></div><span>手 ${t}本</span></div>`;
+  $('bal').innerHTML=F.a&&F.b?row(F.a,ta,EL[F.a].c)+row(F.b,tb,EL[F.b].c)+`<p class="note" style="font-weight:400;color:var(${ta===tb?'--ok':'--sub'})">${ta===tb?'手の数がピッタリ！合成できそう':findCP(F.a,F.na,F.b,F.nb)?'手の数ルールではそろっていないけど…合成してみよう！':hs(EL[F.a],EL[F.b]).some(x=>hs(EL[F.b],EL[F.a]).some(y=>x*F.na===y*F.nb))?`${[F.a,F.b].find(x=>ALTH[x])} はほかの手の数にもなれるので、この組み合わせでもピッタリにできる！`:`手の数ルールでは、${ta>tb?F.a:F.b}側に手が ${Math.abs(ta-tb)} 本あまっている`}</p>`
+    :F.a?row(F.a,ta,EL[F.a].c)+`<p class="note">同じ元素2つで分子もつくれるよ（H₂ など）。もう1種類足してもOK。</p>`:'';
+  $('fuse').disabled=$('lclr').disabled=!F.a;
+  const un=CP.filter(c=>!S.comp[c.id]).concat(EX.filter(c=>!S.ex[c.id]));
+  $('hints').innerHTML=un.length?un.slice(0,6).map(c=>`<li><span>${HINT[c.id]||c.d.split('。')[0]}</span></li>`).join(''):'<li>すべての物質を発見！</li>';
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function fuse(){
+  let msg,res=null,ok=false;
+  if(!F.b||F.b===F.a){const e=EL[F.a],n=F.b===F.a?F.na+F.nb:F.na;
+    if(e.k==='noble')msg=`${e.n} は貴ガス。手が0本なので、仲間とも手をつながない（原子1個のままで安定）。`;
+    else if(e.s==='O'&&n===3)res=EXI.O3;
+    else if(n!==2)msg=`同じ元素どうしは2個で手をつなぐと分子になるよ。いまは ${n} 個。`;
+    else{res=CPI[e.s+'2'];msg=res?'':e.k==='metal'?`${e.s} は金属。金属は原子がたくさん集まった結晶になるので、2個の分子はつくらない。`:e.h===1?`手はピッタリ！${e.s}₂ という分子になる（このゲームのずかんには入っていないよ）。`:{S:'硫黄は S₈ のように、8個の原子が輪になってつながった分子になる。2個だけの分子はふつうつくらない。',P:'リンは P₄（黄リン）のように4個がつながった分子や、たくさんつながった赤リンになる。2個だけの分子はふつうつくらない。'}[e.s]||`${e.n} は原子がたくさん手をつないで、どこまでも続く大きな結晶になる（${e.s==='C'?'ダイヤモンドや黒鉛':'ケイ素の結晶'}）。2個だけの分子にはならない。`}}
+  else{const a=EL[F.a],b=EL[F.b],ta=a.h*F.na,tb=b.h*F.nb;
+    const hit=findCP(F.a,F.na,F.b,F.nb),ok=hs(a,b).some(x=>hs(b,a).some(y=>x*F.na===y*F.nb));
+    if(a.k==='noble'||b.k==='noble')msg='貴ガスは手が0本。だれとも結びつかないよ。';
+    else if(a.k==='metal'&&b.k==='metal')msg='金属どうしは化合物にならない（とかしてまぜると「合金」になる）。';
+    else if(hit)res=hit;
+    else if(comboId(F.a,F.na,F.b,F.nb)==='Fe3O4'){const kn=KNOWN.Fe3O4;msg=`手の数ルールではそろっていないけど…「${kn[0]}」（Fe₃O₄）という物質が実際にある！${kn[1]}このゲームのずかんには入っていないよ。`}
+    else if(!ok)msg=`手の数ルールでは、${ta} 本と ${tb} 本でそろっていない。個数を変えてピッタリにしてみよう。`;
+    else if(gcd(F.na,F.nb)>1)msg=`手はピッタリ！でも ${F.na}：${F.nb} は約分できる。もっと少ない数でつくれるよ。`;
+    else{const id=comboId(F.a,F.na,F.b,F.nb),kn=KNOWN[id];
+      const fm=id.replace(/(\d)/g,d=>SUB[d]);
+      msg=kn?`手はピッタリ！「${kn[0]}」（${fm}）という物質。${kn[1]||''}このゲームのずかんには入っていないよ。`
+        :`手の数はピッタリ。でも ${fm} は、ふつうはほとんど見かけない組み合わせ。<b>手の数が合っても、その物質が実際にあるとは限らない</b>（あるかどうかは実験でたしかめる）。このゲームのずかんには入っていないよ。`}}
+  const exc=res&&EXI[res.id]===res,bag=exc?S.ex:S.comp;
+  if(res){const isNew=!bag[res.id];bag[res.id]=1;
+    $('lres').innerHTML=`${coSVG(res)}<div><h2 class="t">${fml(res.r)} ${res.n}</h2><p class="note">${exc?`<b>手の数ルールでは説明できないけど、実際にある物質を発見！</b>${isNew?'「ふしぎな物質」としてずかんに登録。':'もう登録ずみ。'}`:isNew?'新発見！ずかんに登録。':'もう登録ずみ。'}${res.d}${ionNote(res)?'<br>※'+ionNote(res)+'「手」はイオンの電荷（価数）のこと。':''}</p></div>`;stages();}
+  else $('lres').innerHTML=`<p class="note" style="font-weight:400">${msg}</p>`;
+  save();hud();lab();
+}
+
+/* lab hints: what the substance is like, without its name or what it is made of */
+const HINT={H2:'いちばん軽い気体。燃えると水ができる',O2:'空気の約2割をしめ、ものが燃えるのを助ける気体',Br2:'常温で液体の、赤褐色でにおいの強い物質',I2:'黒紫色の固体。デンプンにつけると青紫色になる',
+ N2:'空気の約8割をしめる気体',Cl2:'黄緑色で、プールの消毒のようなにおいの有毒な気体',H2O:'生き物に欠かせない、身近な液体',CO2:'石灰水を白くにごらせる気体',NH3:'鼻をさすにおいの気体。水にとけるとアルカリ性',
+ H2O2:'オキシドール（消毒液）の成分',CH4:'都市ガスの主成分',HCl:'水にとかすと塩酸になる気体',H2S:'温泉のようなにおいの有毒な気体',NaCl:'食塩の主成分',KCl:'減塩しょうゆなどに使われる白い固体',
+ MgO:'ある金属がまぶしい光を出して燃えたあとにできる白い粉',MgCl2:'にがりの主成分。豆腐づくりに使う',CaO:'おかしの乾燥剤に使われる白い固体',CaCl2:'道路の凍結防止剤（融雪剤）',CuO:'10円玉の金属を加熱するとできる黒い物質',
+ FeS:'2つの物質を加熱してできる黒い物質。もとの金属とちがって磁石につかない',Ag2O:'加熱すると分解して、気体と白っぽい金属に分かれる黒い粉',Fe2O3:'赤さびの主成分',FeO:'黒さびにふくまれる黒い物質の1つ',SiO2:'水晶やガラスの主成分',KI:'うがい薬などに使われる白い固体',
+ CaF2:'ホタル石の主成分',Al2O3:'ルビーやサファイアの主成分',CO:'炭が不完全燃焼するとできる、無色・無臭の有毒な気体',NO:'エンジンや雷の高温で、空気からできる無色の気体',NO2:'赤褐色の有毒な気体。大気汚染の原因の1つ',O3:'うすい青色で特有のにおいの気体。上空で紫外線をさえぎる'};
+/* ---------- dex ---------- */
+function dex(){
+  $('dexE').textContent=`${Object.keys(S.owned).length} / ${E.length}`;$('dexC').textContent=`${Object.keys(S.comp).length} / ${CP.length}`;
+  $('dexEl').innerHTML=E.map(e=>{const o=S.owned[e.s];return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?elSVG(e):elSVG(MYST)}<div class="nm"><span>${o?e.s:'？'}</span><small>${e.z}番</small></div><strong>${o?e.n:'？？？'}</strong><span class="kind k-${o?e.k:'unk'}" style="align-self:flex-start">${o?kindJ[e.k]:'？？'}</span><p>${o?`手 ${e.h}本${e.q?'／イオン '+ion(e.s,e.q):''}。${e.f}`:'バトルでつかまえよう'}</p></button>`}).join('');
+  $('dexCo').innerHTML=CP.map(c=>{const o=S.comp[c.id];return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(c):elSVG(MYST)}<div class="nm"><span>${o?fml(c.r):'？'}</span></div><strong>${o?c.n:'？？？'}</strong><p>${o?c.d+(ionNote(c)?'<br><b>※</b>'+ionNote(c):''):'合成ラボか化学式の塔で発見'}</p></button>`}).join('');
+  const ws=Object.keys(S.miss).sort((a,b)=>S.miss[b]-S.miss[a]),nw=Object.keys(S.weak).length;
+  $('dexWn').textContent=`にがて ${nw}問`;
+  $('dexW').innerHTML=ws.length?ws.slice(0,15).map(k=>{const L=wLabel(k);return `<li><b>${S.miss[k]}回</b><span>${L.t}（${L.sn}）${S.weak[k]?'':' <em style="color:var(--ok);font-style:normal">こくふく！</em>'}</span></li>`}).join(''):'<li><span>まだまちがえた問題はありません。</span></li>';
+  $('dexWb').innerHTML=nw?`<button class="tbtn" id="dexRv">にがて復習をはじめる（${nw}問）</button>`:'';
+  $('dexX').textContent=`${Object.keys(S.ex).length} / ${EX.length}`;
+  $('dexXi').innerHTML=EX.map(x=>{const k='x:'+x.id,o=S.ex[x.id];return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(x):elSVG(MYST)}<div class="nm"><span>${o?fml(x.r):'？'}</span></div><strong>${o?x.n:'？？？'}</strong><p>${o?x.d:'合成ラボで、手の数がそろわない組み合わせをためしてみよう'}</p></button>`}).join('');
+  $('dexB').textContent=`${ST.filter(t=>S.bk[t.id]).length} / ${ST.length}`;
+  $('dexBo').innerHTML=ST.map(t=>{const b=BOSSES[t.id],n=S.bk[t.id]||0;return `<button class="card ${n?'':'locked'}" ${n?'':'disabled'}>${molSVG(b)}<div class="nm"><span>${n?b.n:'？？？'}</span></div><strong>${t.n}のボス</strong><p>${n?`${b.desc}<br>たおした回数：${n}回<br>${b.ally?`助けたなかま：${EL[b.ally].n}（${b.ally}）`:'たおして魔界に平和をとりもどした'}`:`${t.n}の道のりの最後で待ちかまえている`}</p></button>`}).join('');
+  $('dexP').textContent=`${Object.keys(S.pion).length} / ${PI.length}`;
+  $('dexPi').innerHTML=PI.map(x=>{const k='p:'+x.id,o=S.pion[x.id];return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(x):elSVG(MYST)}<div class="nm"><span>${o?ion(x.f,x.q):'？'}</span></div><strong>${o?x.n:'？？？'}</strong><p>${o?x.d:'多原子イオンの遺跡でつかまえよう'}</p></button>`}).join('');
+}
+
+/* ---------- events ---------- */
+function view(v){document.body.dataset.v=v;setTimeout(bgmSync,0);document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));['title','adv','lab','dex'].forEach(x=>$('v-'+x).hidden=x!==v);window.scrollTo(0,0);
+  if(v==='title'){stages();partners();hud();setMode();const nw=Object.keys(S.weak).length;$('tRv').textContent=nw?`にがて復習（${nw}問）`:'にがて復習（なし）';$('tRv').disabled=!nw;$('tBg').innerHTML=bgSVG('forest');$('tLine').innerHTML=Object.keys(PERK).map(x=>`<div${hasAl(x)?'':' style="filter:brightness(0) opacity(.35)"'}>${elSVG(EL[x])}</div>`).join('');setCur(document.querySelector('.stc:not(:disabled)'))}
+  if(v==='lab')lab();if(v==='dex')dex();if(v==='adv'){if(!B.en||B.over)B.rv?startReview():start();else render()}else battling(false)}
+/* during a battle the menu tabs are hidden; leave with やめる (progress on the road is kept) */
+const battling=on=>document.body.classList.toggle('battling',!!on);
+$('quitBar').addEventListener('click',e=>{const id=e.target.id;
+  if(id==='quit'){$('quitBar').innerHTML='<span class="qq">タイトルにもどる？</span><button class="quit" id="quitY">やめる</button><button class="quit alt" id="quitN">つづける</button>';setCur($('quitN'))}
+  if(id==='quitN'){$('quitBar').innerHTML='<button class="quit" id="quit">やめる</button>';setCur($('choices').querySelector('button:not(:disabled)')||$('go'))}
+  if(id==='quitY'){$('quitBar').innerHTML='<button class="quit" id="quit">やめる</button>';B={};battling(false);view('title')}});
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;if(t.dataset.v==='adv'&&!B.rv&&(!B.en||B.over)){view('title');return enter(S.stage)}view(t.dataset.v)});
+$('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)return answer(+b.dataset.i);
+  const k=e.target.closest('.key');if(k){if(k.id==='ptOk')return ptOk();if(k.id==='padOk')padOk();else if(k.id==='padDel')padKey('del');else padKey(k.dataset.k);return}
+  const c=e.target.closest('.pc[data-e]');if(c)ptClick(c.dataset.e,c)});
+$('go').addEventListener('click',()=>{if(B.st==='review'?B.qi>=B.subj.length:(B.hp<=0||B.life<=0))finish();else next()});
+$('result').addEventListener('click',e=>{if(e.target.id==='nextSt'){const i=ST.findIndex(t=>t.id===B.st);S.stage=ST[i+1].id;save();B={};start()}
+  if(e.target.id==='again')B.st==='review'?startReview():start(B.hp<=0);if(e.target.id==='toTitle')view('title');if(e.target.id==='toRes'){dlgFrom=e.target;results()}});
+$('tPart').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){S.partner='e:'+b.dataset.pt;save();partners();setCur($('tPart').querySelector(`[data-pt="${b.dataset.pt}"]`))}});
+/* entering a stage: if part of its road is done, ask つづきから / はじめから */
+function enter(st){S.stage=st;save();B={};const r=S.run&&S.run.st===st&&S.run.node>0?S.run.node:0;
+  if(!r)return go2();const nm=ST.find(x=>x.id===st).n;
+  $('dlg').innerHTML=`<div class="dbox"><p><b>${nm}</b><br>道のり ${r}/${ROADN(st)} まで進んでいます。</p><button class="go show" id="dCont">つづきから（道のり ${r+1}${r===ROADN(st)-1?'：ボス':''}）</button><button class="go show alt" id="dNew">はじめから</button><button class="quit" id="dX">もどる</button></div>`;
+  $('dlg').hidden=false;setCur($('dCont'))}
+function go2(){if(!S.tut){tut(0,1);return}$('dlg').hidden=true;B={};view('adv')}
+/* how to play: shown before the very first battle, and from the title menu */
+const TUT=[
+ ['あそびかた',['H','O','C'],['問題に正解すると、なぞのモンスターにダメージ。HPを0にすると<b>ゲット</b>！','まちがえるとハートが1つへり、モンスターのHPが1回復する（ボスは1か2回復）。','ハートは道のりの間ひきつぐ。つかまえると1つ回復。0になるとにげられる（そのバトルからやり直し）。']],
+ ['道のりとボス',['Na','Cl'],['1つのステージは、道のり3つと<b>ボス</b>。','道のり：①選択肢　②入力パッド　③周期表。ボスはそれがまざって9問。','ボスをたおすと、つかまっていた<b>なかま</b>を助けて、あいぼうにできる。','ラストの<b>化学反応の魔界</b>は、原子の数 → 係数 → 粒の数。']],
+ ['答え方',['Fe','Cu'],['<b>入力パッド</b>：キーで答えをつくって「けってい」。パソコンはキーボードでもOK。','<b>周期表</b>：マスをえらんで「けってい」。たてが族、よこが周期。','選択肢はキーボードの<b>1〜4</b>（左上が1、右上が2、左下が3、右下が4）でえらんで<b>Enter</b>でも答えられる。答えが数字の選択肢は、その数字を打つ。']],
+ ['モードとあいぼう',['He','Li'],['<b>ウェイト</b>：時間制限なし。<b>アクティブ</b>：ゲージがたまると敵がこうげき。','アクティブのボス戦は、こうげきされる前に<b>3問連続正解</b>でボスがひるむ。','<b>あいぼう</b>はタイトル画面でえらぶ。それぞれ特長がある。','右上の<b>♪</b>で音の設定。']],
+ ['ラボとずかん',['H','O'],['<b>合成ラボ</b>：元素の<b>「手」</b>の数をそろえると化合物ができる。','集めた物質は<b>ずかん</b>に登録。ぜんぶ集めよう！','まちがえた問題は<b>にがて復習</b>でもう一度ためせる。']]];
+function tut(i,first){const [h,sp,li]=TUT[i],last=i===TUT.length-1;
+  $('dlg').innerHTML=`<div class="dbox tbox"><h3>${h}</h3><div class="tsp">${sp.map(x=>elSVG(EL[x])).join('')}</div><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="tnav"><button class="quit" id="tuPrev" ${i?'':'disabled'}>もどる</button><span class="pg">${i+1} / ${TUT.length}</span><button class="go show" id="tuNext">${last?(first?'ぼうけんへ！':'とじる'):'つぎへ'}</button></div>${first||last?'':'<button class="quit" id="tuX">とじる</button>'}</div>`;
+  $('dlg').dataset.tut=i;$('dlg').dataset.first=first?1:'';$('dlg').hidden=false;setCur($('tuNext'))}
+/* teacher mode: hidden. Type "teacher" on a keyboard, or tap the title picture 7 times quickly */
+function teachDlg(){const t=S.teach,on=k=>t[k]?'on':'';
+  $('dlg').innerHTML=`<div class="dbox tbox tchbox"><h3>デバッグモード</h3>
+   <div class="trow"><span>全ステージを開く</span><button class="sbtn ${on('st')}" data-tk="st">${t.st?'ON':'OFF'}</button></div>
+   <div class="trow"><span>あいぼうを全員えらべる</span><button class="sbtn ${on('al')}" data-tk="al">${t.al?'ON':'OFF'}</button></div>
+   <p class="note" style="margin:0">ステージの道のりを選んで、すぐに始める</p>
+   ${ST.map(st=>`<div class="trow"><span>${st.n}</span><span class="tnode">${[0,1,2,3].map(n=>`<button class="sbtn" data-ts="${st.id}" data-tn="${n}">${n<3?n+1:'ボス'}</button>`).join('')}</span></div>`).join('')}
+   <p class="note" style="margin:0">ON にしてもクリアやずかんの記録は書きかわりません（遊んだ結果は記録されます）。デバッグモードを終えると元にもどります。</p>
+   <button class="quit" id="tchEnd">デバッグモードを終える</button><button class="quit" id="tchX">とじる</button></div>`;$('dlg').hidden=false}
+function teachOpen(){S.teach=S.teach||{};save();teachDlg();setCur($('tchX'));tBadge()}
+function tBadge(){const b=$('tchB');if(b)b.hidden=!S.teach}
+{let buf='',taps=[];document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.key.length!==1)return;buf=(buf+e.key.toLowerCase()).slice(-7);if(buf==='teacher'){buf='';teachOpen()}},true);
+ document.addEventListener('click',e=>{if(!e.target.closest('.hero'))return;const now=Date.now();taps=taps.filter(t=>now-t<4000);taps.push(now);if(taps.length>=7){taps=[];teachOpen()}})}
+/* summary of progress, made to be screenshotted and handed in */
+let dlgFrom=null;
+$('hTut').addEventListener('click',e=>{dlgFrom=e.currentTarget;tut(0,0)});['hSnd','qSnd'].forEach(id=>$(id).addEventListener('click',e=>{dlgFrom=e.currentTarget;sndDlg();setCur($('dlg').querySelector('.sbtn.on'))}));$('hRes').addEventListener('click',e=>{dlgFrom=e.currentTarget;results()});
+/* draw the results card onto a canvas so it can be saved as a PNG */
+async function resImg(){const W=900,F=document.fonts&&document.fonts.check('20px "DotGothic16"')?'"DotGothic16",sans-serif':'sans-serif';
+  const today=new Date(),d=`${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`,pk=EL[S.partner.slice(2)];
+  const rows=ST.map((t,i)=>{const P=pool(t.id);return{n:t.n,un:unlocked(i),c:!!S.clear[t.id],g:P.filter(has).length,t:P.length,st:starsOf(t.id),lk:ST[i-1]?.n,q:(S.qn||{})[t.id]||0}});
+  const ns=ST.reduce((a,t)=>a+starsOf(t.id).filter(Boolean).length,0),nw=Object.keys(S.weak||{}).length;
+  const sum=[['元素',Object.keys(S.owned).length,E.length],['化合物',Object.keys(S.comp).length,CP.length],['多原子イオン',Object.keys(S.pion).length,PI.length],['ふしぎな物質',Object.keys(S.ex).length,EX.length]];
+  const H=330+rows.length*56+240,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;
+  const g=cv.getContext('2d');g.scale(2,2);const ink='#1b1838',sub='#5b5674';
+  g.fillStyle='#ffd23f';g.fillRect(0,0,W,H);g.fillStyle=ink;g.fillRect(24,24,W-40,H-40);g.fillStyle='#fffdf5';g.fillRect(16,16,W-40,H-40);g.strokeStyle=ink;g.lineWidth=4;g.strokeRect(16,16,W-40,H-40);
+  const T=(t,x,y,sz,c=ink,al='left')=>{g.font=`${sz}px ${F}`;g.fillStyle=c;g.textAlign=al;g.textBaseline='middle';g.fillText(t,x,y)};
+  let y=70;T('せいせき　Element World ～元素の大冒険～',W/2,y,32,ink,'center');y+=50;
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(elSVG(pk).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+  await new Promise(r=>{img.onload=r;img.onerror=r});g.imageSmoothingEnabled=false;try{g.drawImage(img,50,y,100,100)}catch(e){}
+  T('なまえ：'+(S.name||'（未入力）'),180,y+22,30);T(`${d}　あいぼう：${pk.n}　モード：${S.mode==='active'?'アクティブ':'ウェイト'}`,180,y+74,20,sub);y+=130;
+  const cx=[50,330,440,570,720,850];g.fillStyle=ink;g.fillRect(50,y,800,48);['ステージ','クリア','ゲット','★','解いた問題'].forEach((h,i)=>T(h,i?(cx[i]+cx[i+1])/2:66,y+24,22,'#fff',i?'center':'left'));y+=48;
+  g.lineWidth=2;rows.forEach(r=>{g.strokeStyle=ink;g.strokeRect(50,y,800,56);[330,440,570,720].forEach(x=>{if(r.un||x===330){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+56);g.stroke()}});
+    T(r.n,66,y+28,24,r.un?ink:sub);
+    if(r.un){T(r.c?'○':'—',385,y+28,26,ink,'center');T(`${r.g} / ${r.t}`,505,y+28,24,ink,'center');T(`${r.q}問`,785,y+28,24,ink,'center');
+      r.st.forEach((x,i)=>T(x?'★':'☆',615+i*30,y+28,28,x?'#f0a020':'#bbb','center'))}
+    else T(`まだ行けない（${r.lk}をクリアで解放）`,590,y+28,20,sub,'center');y+=56});
+  y+=26;T(`★1：ボスをたおす　★2：モンスターをぜんぶゲット　★3：一度もまちがえずにクリア　（★合計 ${ns} / ${ST.length*3}）`,W/2-8,y,15,sub,'center');y+=34;
+  sum.forEach(([n,a,b],i)=>{const x=50+i*204;g.strokeRect(x,y,188,100);T(n,x+94,y+28,18,sub,'center');T(`${a} / ${b}`,x+94,y+68,32,ink,'center')});y+=130;
+  T(`解いた問題の合計：${Object.values(S.qn||{}).reduce((a,b)=>a+b,0)} 問（にがて復習をふくむ）`,50,y,22);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));return{url:cv.toDataURL('image/png'),blob,file:`せいせき_${(S.name||'なまえなし').replace(/[\\/:*?"<>|\s]/g,'')}_${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}.png`}}
+/* saving goes through the viewer's downloads capability; null means this view cannot save files */
+let IMG=null;const DLP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){return null}})();
+async function dlImg(){const m=$('rMsg'),b=$('rDl');if(!IMG)return;b.disabled=true;
+  const say=t=>{m.textContent=t;m.hidden=false};
+  try{const dl=await Promise.race([DLP,new Promise(r=>setTimeout(()=>r(null),3000))]);
+    if(!dl){say('この画面ではダウンロードできません。画像を長押し（パソコンは右クリック）して保存してね。');return}
+    await dl.save({filename:IMG.file,data:IMG.blob});say('保存しました！');}
+  catch(e){const c=e&&e.code;say(c==='declined'?'保存をやめました。もう一度押すと保存できます。':c==='rate_limited'?'少し待ってから、もう一度押してね。':'この画面ではダウンロードできません。画像を長押し（パソコンは右クリック）して保存してね。')}
+  finally{b.disabled=false}}
+async function showImg(){const b=$('rImg');b.disabled=true;b.textContent='画像をつくっています…';const {url,blob,file}=await resImg();IMG={blob,file};
+  $('dlg').innerHTML=`<div class="dbox rbox"><h3>せいせきの画像</h3><img src="${url}" alt="せいせきの画像" style="width:100%;border:2px solid var(--line)">
+   <button class="go show" id="rDl">画像をダウンロード</button><p class="note" id="rMsg" style="margin:0;text-align:center" hidden></p>
+   <p class="note" style="margin:0">うまく保存できないときは、画像を長押し（パソコンは右クリック）して「画像を保存」を選んでね。</p>
+   <button class="quit" id="rBack" style="justify-self:center">もどる</button></div>`;setCur($('rDl'))}
+function results(){const today=new Date(),d=`${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+  const rows=ST.map((t,i)=>{const un=unlocked(i),P=pool(t.id),g=P.filter(has).length,st=starsOf(t.id);
+    return un?`<tr><td>${t.n}</td><td class="c">${S.clear[t.id]?'○':'—'}</td><td class="c">${g} / ${P.length}</td><td class="c st">${st.map(x=>x?'★':'<span class="off">☆</span>').join('')}</td><td class="c">${(S.qn||{})[t.id]||0}問</td></tr>`
+      :`<tr class="lk"><td>${t.n}</td><td colspan="4" style="text-align:center">まだ行けない（${ST[i-1]?.n}をクリアで解放）</td></tr>`}).join('');
+  const ns=ST.reduce((a,t)=>a+starsOf(t.id).filter(Boolean).length,0),nw=Object.keys(S.weak||{}).length;
+  const box=(n,a,b)=>`<div>${n}<b>${a} / ${b}</b></div>`;
+  $('dlg').innerHTML=`<div class="dbox rbox" id="rbox"><h3>せいせき</h3>
+   <div class="rhead">${spr(S.partner)}<div class="rn"><label>なまえ<input id="rName" maxlength="20" placeholder="なまえを入力" value="${(S.name||'').replace(/[&"<]/g,'')}"></label><span>${d}　あいぼう：${EL[S.partner.slice(2)].n}　モード：${S.mode==='active'?'アクティブ':'ウェイト'}</span></div></div>
+   <table class="rtab"><tr><th>ステージ</th><th>クリア</th><th>ゲット</th><th>★</th><th>解いた問題</th></tr>${rows}</table>
+   <p class="note" style="margin:0">★1：ボスをたおす　★2：ステージのモンスターをぜんぶゲット　★3：一度もまちがえずにクリア　（★合計 ${ns} / ${ST.length*3}）</p>
+   <div class="rsum">${box('元素',Object.keys(S.owned).length,E.length)}${box('化合物',Object.keys(S.comp).length,CP.length)}${box('多原子イオン',Object.keys(S.pion).length,PI.length)}${box('ふしぎな物質',Object.keys(S.ex).length,EX.length)}</div>
+   <p class="note" style="margin:0">解いた問題の合計：${Object.values(S.qn||{}).reduce((a,b)=>a+b,0)} 問（にがて復習をふくむ）</p>
+   <p class="note" style="margin:0;text-align:center">この画面をスクリーンショットして提出しよう</p>
+   <button class="go show" id="rImg">画像にして保存</button>
+   <button class="quit" id="rX" style="justify-self:center">とじる</button></div>`;
+  $('dlg').hidden=false;setCur($('rX'))}
+$('dlg').addEventListener('input',e=>{if(e.target.id==='rName'){S.name=e.target.value;save()}});
+$('dlg').addEventListener('click',e=>{const id=e.target.id,dt=$('dlg').dataset;
+  if(e.target.dataset.tk){const k=e.target.dataset.tk;S.teach[k]=!S.teach[k];if(k==='al'&&!hasAl(S.partner.slice(2)))S.partner='e:H';save();teachDlg();setCur($('dlg').querySelector(`[data-tk="${k}"]`));stages();partners();view(document.body.dataset.v);return}
+  if(e.target.dataset.ts){const st=e.target.dataset.ts;S.stage=st;S.run={st,node:+e.target.dataset.tn,miss:0,used:{}};S.tut=1;save();$('dlg').hidden=true;B={};view('adv');return}
+  if(id==='tchEnd'){S.teach=null;if(!hasAl(S.partner.slice(2)))S.partner='e:H';if(!ST.some((t,i)=>t.id===S.stage&&unlocked(i)))S.stage='forest';save();$('dlg').hidden=true;tBadge();view('title');return}
+  if(id==='tchX'){$('dlg').hidden=true;view(document.body.dataset.v);return}
+  if(e.target.dataset.sk){const k=e.target.dataset.sk,was=S.snd.bgm;S.snd[k]=+e.target.dataset.sv;save();if(auInit()){AU.ctx.resume();auVol()}if(k==='bgm'&&!was&&S.snd.bgm)bgmSync(1);if(k==='se')se('ok');sndIcon();sndDlg();setCur($('dlg').querySelector(`.sbtn[data-sk="${k}"].on`));return}
+  if(id==='sX'){$('dlg').hidden=true;setCur(dlgFrom&&dlgFrom.getClientRects().length?dlgFrom:null);return}
+  if(id==='tuNext'||id==='tuPrev'){const i=+dt.tut+(id==='tuNext'?1:-1),f=!!dt.first;if(i<TUT.length)return tut(i,f);delete dt.tut;if(f){S.tut=1;save();return go2()}$('dlg').hidden=true;setCur(dlgFrom&&dlgFrom.getClientRects().length?dlgFrom:$('tTut'));return}
+  if(id==='rImg')return showImg();if(id==='rDl')return dlImg();if(id==='rBack')return results();
+  if(id==='tuX'||id==='rX'||(e.target===$('dlg')&&dt.tut===undefined)){delete dt.tut;$('dlg').hidden=true;setCur(dlgFrom&&dlgFrom.getClientRects().length?dlgFrom:$(id==='rX'?'tRes':'tTut'));return}
+  if(dt.tut!==undefined)return;if(id==='dCont')go2();if(id==='dNew'){S.run={st:S.stage,node:0,miss:0,used:{}};save();go2()}if(id==='dX'||e.target===$('dlg')){$('dlg').hidden=true;setCur(document.querySelector(`.stc[data-s="${S.stage}"]`))}});
+$('tStages').addEventListener('click',e=>{const b=e.target.closest('.stc');if(b&&!b.disabled)enter(b.dataset.s)});
+/* active mode: the enemy attacks when the gauge fills (time per question) */
+const ATB_SEC=20;   /* the gauge keeps filling across questions; it empties only when the enemy attacks */
+/* seconds until the enemy attacks: bosses 20 s (ビーカーゴーレム 18 s); ordinary monsters 5 s slower than their stage's boss; リチウム +10 s */
+const atbSec=()=>{const bs=B.st==='ruins'?18:ATB_SEC;return (B.boss?bs:bs+5)+(perk('Li')?10:0)};
+const modeText=()=>S.mode==='active'?'モード：アクティブ':'モード：ウェイト';
+function setMode(){document.body.dataset.mode=S.mode==='active'?'active':'wait';$('tMode').textContent=modeText()}
+$('tMode').addEventListener('click',()=>{S.mode=S.mode==='active'?'wait':'active';save();setMode()});
+setInterval(()=>{
+  if(S.mode!=='active'||!B.en||B.st==='review'||B.done||$('v-adv').hidden||document.hidden||$('result').classList.contains('show'))return;
+  if(!$('dlg').hidden||$('quitY'))return;   /* paused while the sound settings or the quit question are open */
+  B.atb=(B.atb||0)+.1/atbSec();$('atb').style.width=Math.min(100,B.atb*100)+'%';
+  if(B.atb<1)return;
+  B.atb=0;B.chain=0;$('atb').style.width='0%';B.life--;S.stk=0;anim($('en'),'atk');setTimeout(()=>{anim($('pa'),'shake');hitFx()},200);$('pop').textContent='こうげき！';anim($('pop'),'popup');hud();save();
+  if(B.life<=0){B.done=true;if(B.q.fmt==='pt')ptReveal();$('choices').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(B.q.fmt==='choice'&&j===B.q.a)b.classList.add('ok');if(B.q.set&&B.q.set.includes(b.dataset.e))b.classList.add('ok')});
+    $('ko').className='ko show';$('fb').innerHTML=`<b style="color:var(--ng)">時間切れ…</b>${B.q.ex}`;FX($('fb'));$('fb').className='fb show';$('go').textContent='けっかを見る';$('go').className='go show';setCur($('go'))}
+},100);
+const goRv=()=>{if(!Object.keys(S.weak).length)return;B={rv:1};view('adv')};
+$('tRv').addEventListener('click',goRv);
+document.querySelector('.tmenu').addEventListener('click',e=>{if(e.target.id==='tTut'){dlgFrom=e.target;return tut(0,0)}if(e.target.id==='tRes'){dlgFrom=e.target;return results()}const b=e.target.closest('[data-go]');if(b)view(b.dataset.go)});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const s=c.dataset.e;
+  if(F.a===s){F.a=F.b;F.na=F.nb;F.b=null;F.nb=1}else if(F.b===s){F.b=null;F.nb=1}else if(!F.a)F.a=s;else if(!F.b)F.b=s;else{F.b=s;F.nb=1}lab()});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){F[b.dataset.st]=Math.min(5,Math.max(1,F[b.dataset.st]+ +b.dataset.d));lab()}});
+$('fuse').addEventListener('click',fuse);
+$('lclr').addEventListener('click',()=>{F={a:null,na:1,b:null,nb:1};$('lres').innerHTML='<p class="note">素材を下から選んでね。たとえば H を2つ と O を1つ。</p>';lab()});
+/* ---------- keyboard ---------- */
+let KC=null;
+const keyOf=el=>el.id?'#'+el.id:el.tagName+JSON.stringify({...el.dataset});
+function cands(){if(!$('dlg').hidden)return[...$('dlg').querySelectorAll('button,a')];const v=document.querySelector('section[id^="v-"]:not([hidden])');return[...document.querySelectorAll('.tabs .tab,.hmenu .tab'),...v.querySelectorAll('button')].filter(b=>!b.disabled&&!b.classList.contains('card')&&b.getClientRects().length)}
+function curEl(){return KC?cands().find(c=>keyOf(c)===KC)||null:null}
+function setCur(el){document.querySelectorAll('.kcur').forEach(x=>x.classList.remove('kcur'));KC=el?keyOf(el):null;if(el){el.classList.add('kcur');if(document.body.classList.contains('kb'))el.scrollIntoView({block:'nearest'})}}
+/* zukan: up/down scroll the page, and step onto the buttons at its bottom once they are on screen */
+function dexKey(down){const bs=[$('dexRv'),$('reset')].filter(b=>b&&!b.disabled&&b.getClientRects().length),c=curEl(),i=bs.indexOf(c);
+  const seen=b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight};
+  if(down){if(i>=0){if(i<bs.length-1)setCur(bs[i+1]);return}if(bs[0]&&seen(bs[0])){setCur(bs[0]);return}window.scrollBy(0,160);return}
+  if(i>0){setCur(bs[i-1]);return}if(i===0)setCur(null);window.scrollBy(0,-160)}
+function move(k){const list=cands(),c=curEl();
+  /* periodic table: left/right walk along the period and wrap around at its ends */
+  if(c&&c.dataset.rg&&(k==='ArrowLeft'||k==='ArrowRight')){const [r]=c.dataset.rg.split(','),row=list.filter(o=>o.dataset.rg&&o.dataset.rg.split(',')[0]===r).sort((a,b)=>+a.dataset.rg.split(',')[1]-+b.dataset.rg.split(',')[1]);
+    if(row.length>1){const i=row.indexOf(c),n=row[(i+(k==='ArrowRight'?1:-1)+row.length)%row.length];setCur(n);return true}}
+  if(!c){const v=list.find(b=>!b.classList.contains('tab'))||list[0];if(v)setCur(v);return!!v}
+  const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+  for(const o of list){if(o===c)continue;const q=o.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+    const ok=k==='ArrowDown'?q.top>=r.bottom-4:k==='ArrowUp'?q.bottom<=r.top+4:k==='ArrowRight'?q.left>=r.right-4&&Math.abs(dy)<r.height:q.right<=r.left+4&&Math.abs(dy)<r.height;
+    if(!ok)continue;const sc=(k==='ArrowDown'||k==='ArrowUp')?Math.abs(dy)+Math.abs(dx)*2:Math.abs(dx)+Math.abs(dy)*3;if(sc<bs){bs=sc;best=o}}
+  if(best)setCur(best);return!!best}
+/* numeric choices (化学反応の魔界): typing the number selects that choice (1 then 2 within a moment means 12); Enter answers */
+function numPick(k){const now=Date.now(),ch=B.q.ch;let buf=(now-(B.nbT||0)<1500?B.nb||'':'')+k;if(!ch.some(c=>c.startsWith(buf)))buf=k;B.nb=buf;B.nbT=now;
+  const m=ch.map((c,i)=>[c,i]).filter(([c])=>c.startsWith(buf));if(!m.length){B.nb='';return}
+  const btn=i=>$('choices').querySelector(`.ch[data-i="${i}"]`),ex=m.find(([c])=>c===buf);document.body.classList.add('kb');
+  setCur(ex?btn(ex[1]):null)}   /* only selects; Enter answers */
+/* other choices: keys 1-4 select by position (1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right); Enter answers */
+function posPick(n){const b=[...$('choices').querySelectorAll('.ch')][n-1];if(!b||b.disabled)return;document.body.classList.add('kb');setCur(b)}
+document.addEventListener('pointerdown',()=>document.body.classList.remove('kb'));
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.tagName==='INPUT')return;
+  const k=e.key,arrow=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k);
+  if(B.q&&B.q.fmt==='pad'&&!B.done&&!$('v-adv').hidden){if(B.q.letters&&/^[a-zA-Z]$/.test(k)){e.preventDefault();padKey(k.toUpperCase());setCur($('padOk'));return}if(k==='Backspace'){e.preventDefault();padKey('del');return}if(!B.q.letters&&padType(k)){e.preventDefault();setCur($('padOk'));return}}
+  if(B.q&&B.q.fmt==='choice'&&!B.done&&!$('v-adv').hidden&&/^[0-9]$/.test(k)){e.preventDefault();if(B.q.ch.every(c=>/^\d+$/.test(c)))numPick(k);else posPick(+k);return}
+  if(!arrow&&k!=='Enter')return;
+  e.preventDefault();
+  const first=!document.body.classList.contains('kb');document.body.classList.add('kb');
+  const reading=!$('v-adv').hidden&&B.done&&!$('result').classList.contains('show');
+  if(arrow){
+    if(!$('v-dex').hidden&&$('dlg').hidden&&(k==='ArrowUp'||k==='ArrowDown'))return dexKey(k==='ArrowDown');
+    if(first&&curEl()){setCur(curEl());return}
+    if(reading){if(k==='ArrowUp'||k==='ArrowDown')window.scrollBy(0,k==='ArrowUp'?-140:140);return}
+    if(!move(k)&&(k==='ArrowUp'||k==='ArrowDown'))window.scrollBy(0,k==='ArrowUp'?-140:140);return}
+  if(reading){if($('result').classList.contains('show'))($('again')||$('toTitle'))?.click();else if($('go').classList.contains('show'))$('go').click();return}
+  const c=curEl();if(!c){move('ArrowDown');return}
+  const key=KC;c.click();
+  requestAnimationFrame(()=>{const n=curEl()||cands().find(x=>keyOf(x)===key)||(document.contains(c)&&!c.disabled?c:null);setCur(n||cands().find(b=>!b.classList.contains('tab'))||null)});
+});
+document.getElementById('v-dex').addEventListener('click',e=>{if(e.target.id==='dexRv'){goRv();return}});
+$('reset').addEventListener('click',()=>{const b=$('reset');if(b.dataset.c){S=JSON.parse(JSON.stringify(DEF));F={a:null,na:1,b:null,nb:1};save();b.textContent='はじめからやり直す';delete b.dataset.c;B={};view('title')}else{b.dataset.c=1;b.textContent='本当にリセット？もう一度押す'}});
+
+function boot(data){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('genso-lab-v1'))}catch(e){}
+  S=Object.assign(JSON.parse(JSON.stringify(DEF)),(data&&data.owned?data:saved)||{});S.pion=S.pion||{};S.comp=S.comp||{};S.miss=S.miss||{};for(const m of [S.miss,S.weak||{}])Object.keys(m).forEach(k=>{if(!ST.some(t=>k.startsWith(t.id+'|')))delete m[k]});Object.keys(S.owned).forEach(k=>{if(!EL[k])delete S.owned[k]});if(!(S.partner&&S.partner.startsWith('e:')&&PERK[S.partner.slice(2)]))S.partner='e:H';S.ex=S.ex||{};S.weak=S.weak||{};
+  if(!S.clear){S.clear={};S.unl={};ST.forEach(t=>{if(total()>=t.need)S.unl[t.id]=1})}S.unl=S.unl||{};S.perfect=S.perfect||{};S.ally=S.ally||{H:1,C:1};S.bk=S.bk||{};delete S.rx;S.snd=S.snd||{bgm:0,se:0};ST.forEach(t=>{if(S.clear[t.id]){if(BOSSES[t.id].ally)S.ally[BOSSES[t.id].ally]=1;S.bk[t.id]=S.bk[t.id]||1}});if(!hasAl(S.partner.slice(2)))S.partner='e:H';
+  if(!ST.some((t,i)=>t.id===S.stage&&unlocked(i)))S.stage='forest';
+  window.claude?.hot?.snapshot?.(()=>S);
+  view('title');sndIcon();tBadge();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
