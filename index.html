@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>Element World ～元素の大冒険～</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
@@ -13,8 +14,9 @@
    COLOUR yellow lab housing, ink-black chunky outlines; metal coral, nonmetal blue, noble violet, compound pink
    TYPE   DotGothic16 pixel font throughout; sprites and scenes drawn on 32px and 96px pixel grids
    LAYOUT laptop: arena left, quiz right; phone: tabs, arena, question, choices stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#231c3a);--ink:light-dark(#1b1838,#f4f0ff);--pan:light-dark(#fffdf5,#16112a);--line:light-dark(#1b1838,#0b0816);--sub:light-dark(#5b5674,#b8b0d6);--metal:#ff6f59;--non:#3b8bff;--noble:#a47cff;--comp:#ff4f9a;--ok:#1fae6b;--ng:#e5383b;--soft:light-dark(#fff3c4,#2c2448)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:light-dark(#ffd23f,#231c3a);--ink:light-dark(#1b1838,#f4f0ff);--pan:light-dark(#fffdf5,#16112a);--line:light-dark(#1b1838,#0b0816);--sub:light-dark(#5b5674,#b8b0d6);--metal:#ff6f59;--non:#3b8bff;--noble:#a47cff;--comp:#ff4f9a;--ok:#1fae6b;--ng:#e5383b;--soft:light-dark(#fff3c4,#2c2448)}
+/* always the bright cartridge colours, even when the device or viewer is in dark mode (also stops browsers from auto-darkening the page) */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:only light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DotGothic16","Hiragino Maru Gothic ProN","Meiryo",sans-serif;font-weight:400;overflow-x:clip}
@@ -410,7 +412,7 @@ EX.push({r:[['O',3]],n:'オゾン',d:'うすい青色で特有のにおいがあ
   lay:{at:['O','O','O'],pos:[[24,19,8.5],[10,32,7.5],[38,32,7.5]],bonds:[[0,1],[0,2]],face:0}});
 const EXI=Object.fromEntries(EX.map(c=>[c.id,c]));
 /* hands match AND commonly seen: named in the lab, not in the dex */
-const KNOWN={Na2O:['酸化ナトリウム'],K2O:['酸化カリウム'],ZnO:['酸化亜鉛','日焼け止めや白い絵の具に使われる。'],Fe3O4:['四酸化三鉄','黒さびの主成分。鉄を強く加熱したときや、鉄が燃えたときにできる黒い物質。磁石につく。Fe²⁺ と Fe³⁺ が1：2でまざっているので、手の数ルールだけでは説明しにくい。'],Cu2O:['酸化銅（Ⅰ）','赤色の固体。'],
+const KNOWN={N2O:['一酸化二窒素','あまいにおいの気体で、手術などの麻酔に使われる（「笑気ガス」ともよばれる）。'],Na2O:['酸化ナトリウム'],K2O:['酸化カリウム'],ZnO:['酸化亜鉛','日焼け止めや白い絵の具に使われる。'],Fe3O4:['四酸化三鉄','黒さびの主成分。鉄を強く加熱したときや、鉄が燃えたときにできる黒い物質。磁石につく。Fe²⁺ と Fe³⁺ が1：2でまざっているので、手の数ルールだけでは説明しにくい。'],Cu2O:['酸化銅（Ⅰ）','赤色の固体。'],
  SO2:['二酸化硫黄','硫黄が燃えるとできる刺激臭の気体。S が手4本になっている。'],SO3:['三酸化硫黄','硫酸の原料。S が手6本になっている。'],CS2:['二硫化炭素','液体の溶媒として使われる。'],CCl4:['四塩化炭素','C の手4本に Cl が1つずつ。'],
  Na2S:['硫化ナトリウム'],K2S:['硫化カリウム'],ZnS:['硫化亜鉛','夜光塗料などに使われる。'],CuS:['硫化銅（Ⅱ）','黒色の固体。'],Cu2S:['硫化銅（Ⅰ）','銅と硫黄を加熱するとできる黒い物質。'],Ag2S:['硫化銀','銀が黒く変色するときの正体。'],Al2S3:['硫化アルミニウム'],MgS:['硫化マグネシウム'],CaS:['硫化カルシウム'],
  FeCl2:['塩化鉄（Ⅱ）'],FeCl3:['塩化鉄（Ⅲ）','黄褐色。プリント基板の加工に使われる。'],CuCl:['塩化銅（Ⅰ）'],CuCl2:['塩化銅（Ⅱ）','水溶液は青緑色。電気分解の実験で使う。'],ZnCl2:['塩化亜鉛'],AgCl:['塩化銀','水にとけにくい白い沈殿。光に当たると黒くなる。'],AlCl3:['塩化アルミニウム'],
@@ -737,7 +739,7 @@ const AQN={Cu:'Cu⁺ もあるが、水溶液中ではすぐ Cu と Cu²⁺ に�
 const ionAsk=t=>AQN[t.s]?`${t.n}（${t.s}）が<b>水溶液中で</b>なるイオン`:`${t.n}（${t.s}）がイオンになったとき`;
 function qIon(t){const aq=AQN[t.s],c=[...(aq?ALTQ[t.s]:[]),-t.q,t.q+(t.q>0?1:-1),t.q-(t.q>0?1:-1),3,-3,2,-2,1,-1].filter(q=>q&&q!==t.q&&Math.abs(q)<=3&&(aq||!(ALTQ[t.s]||[]).includes(q)));
   if(aq)return mk(`${ionAsk(t)}の化学式はどれ？`,ion(t.s,t.q),[...new Set(c)].map(q=>ion(t.s,q)),`${t.s} は電子をあげて ${ion(t.s,t.q)} になる。${aq}`,[ion(t.s,ALTQ[t.s][0])]);
-  return mk(`${ionAsk(t)}の化学式はどれ？`,ion(t.s,t.q),c.map(q=>ion(t.s,q)),`${t.s} は電子を${t.q>0?'あげて':'もらって'} ${ion(t.s,t.q)} になる。右上の数字は手の数と同じ（1は書かない）。`+(ALTQ[t.s]?`（${ALTQ[t.s].map(q=>ion(t.s,q)).join('・')} もあるので、選択肢には出していません）`:''))}
+  return mk(`${ionAsk(t)}の化学式はどれ？`,ion(t.s,t.q),c.map(q=>ion(t.s,q)),`${t.s} は電子を${t.q>0?'あげて':'もらって'} ${ion(t.s,t.q)} になる。右上の数字は手の数と同じ（1は書かない）。`+(ALTQ[t.s]&&t.s!=='H'?`（${ALTQ[t.s].map(q=>ion(t.s,q)).join('・')} もあるので、選択肢には出していません）`:''))}
 /* compounds */
 function qFormula(c){const F=fml(c.r),v=[],r=c.r;
   /* confusing look-alikes made from the same symbols: NH3 -> HN3, H3N, NH, NH2, N3H ... */
@@ -806,18 +808,23 @@ function QG(key){const[st,x]=key.split('|');
   if(st==='tower')return[qFormula(CPI[x]),'化学式'];
   return x[0]==='p'?[qPI(PII[x.slice(2)]),'多原子イオン']:[qSalt(PC[+x.slice(2)]),'化合物の化学式']}
 /* keypad questions */
-const KLAB={'₂':'<small>右下</small>2','₃':'<small>右下</small>3','₄':'<small>右下</small>4','²':'<small>右上</small>2','³':'<small>右上</small>3','⁺':'<small>右上</small>＋','⁻':'<small>右上</small>−'};
+const KLAB={'₂':'<small>右下</small>2','₃':'<small>右下</small>3','₄':'<small>右下</small>4','²':'<small>右上</small>2','³':'<small>右上</small>3','⁴':'<small>右上</small>4','⁺':'<small>右上</small>＋','⁻':'<small>右上</small>−'};
 const SUBK=['₂','₃','₄'],SUPK=['⁺','⁻','²','³'],elsOf=f=>[...new Set(f.replace(/<[^>]+>/g,'').match(/[A-Z][a-z]?/g))];
 const decoy=(have,n)=>shuf(E.map(e=>e.s).filter(x=>!have.includes(x)&&x!=='He'&&x!=='Ne'&&x!=='Ar')).slice(0,n);
-const PADALT={Fe:[3]};   /* keypad: also accepted as correct */
+const PADALT={Fe:[3],Pb:[4]};   /* keypad: also accepted as correct */
+/* acetic acid family: other correct ways of writing, accepted with a short note */
+const ACALT={'CH₃COOH':['C₂H₄O₂','CH₃CO₂H'],'CH₃COO⁻':['C₂H₃O₂⁻','CH₃CO₂⁻'],'CH₃COONa':['C₂H₃O₂Na','CH₃CO₂Na']};
+/* answers that are wrong here but deserve one gentle line */
+const PADNOTE={'H⁻':'実は H⁻ というイオンもあるけれど、ふつう「水素イオン」といえば H⁺ のこと。'};
 function PG(key){const[st,x]=key.split('|');let p,ans,keys,ex,letters=0,lab,alt=[];
   if(st==='hell')return[HQ(x,1),HLAB[x[0]]+'を入力'];
   if(st==='forest'){const t=EL[x];p=`「${t.n}」の元素記号を入力しよう`;ans=t.s;keys='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');letters=1;ex=`${t.n} の元素記号は ${t.s}。1文字目は大文字、2文字目は小文字で書く。`;lab='元素記号を入力'}
-  else if(st==='cave'){const t=EL[x];p=`${ionAsk(t)}の化学式を入力しよう`;ans=ion(t.s,t.q);keys=[...shuf([t.s,...decoy([t.s],2)]),...SUPK];alt=(PADALT[t.s]||[]).map(q=>ion(t.s,q));ex=qIon(t).ex.replace(/（[^（]*選択肢には出していません）/,'')+' 数字（²）を先に、＋・−をあとに書く。'+(alt.length?`（${[ans,...alt].join(' と ')} のどちらも正解）`:(ALTQ[t.s]||[]).length&&t.s!=='H'&&!AQN[t.s]?`（${ALTQ[t.s].map(q=>ion(t.s,q)).join('・')} もあるが、ここでは ${ion(t.s,t.q)} を答えよう）`:'');lab='イオンの化学式を入力'}
+  else if(st==='cave'){const t=EL[x];p=`${ionAsk(t)}の化学式を入力しよう`;ans=ion(t.s,t.q);alt=(PADALT[t.s]||[]).map(q=>ion(t.s,q));keys=[...shuf([t.s,...decoy([t.s],2)]),...SUPK,...((PADALT[t.s]||[]).includes(4)?['⁴']:[])];ex=qIon(t).ex.replace(/（[^（]*選択肢には出していません）/,'')+' 数字（²）を先に、＋・−をあとに書く。'+(alt.length?`（${[ans,...alt].join(' と ')} のどちらも正解）`:(ALTQ[t.s]||[]).length&&t.s!=='H'&&!AQN[t.s]?`（${ALTQ[t.s].map(q=>ion(t.s,q)).join('・')} もあるが、ここでは ${ion(t.s,t.q)} を答えよう）`:'');lab='イオンの化学式を入力'}
   else if(st==='tower'){const c=CPI[x],els=c.r.map(r=>r[0]);p=`「${c.n}」の化学式を入力しよう`;ans=fml(c.r);keys=[...shuf([...els,...decoy(els,2)]),...SUBK];ex=qFormula(c).ex;lab='化学式を入力'}
   else if(x[0]==='p'){const o=PII[x.slice(2)],els=o.r.map(r=>r[0]);p=`「${o.n}」の化学式を入力しよう`;ans=ion(o.f,o.q);keys=[...shuf([...els,...decoy(els,1)]),...SUBK,...SUPK];ex=qPI(o).ex;lab='多原子イオンを入力'}
   else{const q=qSalt(PC[+x.slice(2)]),els=elsOf(q.ch[q.a]);p=`「${PC[+x.slice(2)][2]}」の化学式を入力しよう`;ans=q.ch[q.a];keys=[...shuf([...els,...decoy(els,1)]),'(',')',...SUBK];ex=q.ex;lab='化合物の化学式を入力'}
-  return[{p,ans,keys,ex,letters,alt},lab]}
+  let an=0;if(ACALT[ans]){alt=ACALT[ans];an=1}
+  return[{p,ans,keys,ex,letters,alt,an},lab]}
 /* periodic-table questions */
 const QJ=q=>(q>0?'陽':'陰')+'イオン '+ion('○',q);
 function TG(key){const[st,x]=key.split('|');let p,set,ex,any=0,lab,k2;
@@ -826,7 +833,7 @@ function TG(key){const[st,x]=key.split('|');let p,set,ex,any=0,lab,k2;
     if(!fr(q).length){const qs=[...new Set(E.filter(e=>e.q).map(e=>e.q))].filter(c=>fr(c).length&&E.some(e=>e.q===c));
       if(qs.length){q=qs[Math.floor(Math.random()*qs.length)];const f=fr(q).filter(s=>EL[s].q===q);t=EL[shuf(f.length?f:cs(q).filter(s=>EL[s].q===q))[0]];k2='cave|'+t.s}else U.length=0}
     set=cs(q);any=1;p=`イオンになると <b>${QJ(q)}</b> になる元素を1つクリックしよう`;
-    ex=`${QJ(q)} になる元素：${set.map(s=>s).join('、')}。たとえば ${ion(t.s,q)}。周期表の同じ縦の列（族）の元素は、同じ価数のイオンになりやすい。`;lab='周期表でイオンの価数'}
+    ex=`${QJ(q)} になる元素：${set.filter(s=>!(s==='H'&&q<0)).join('、')}。たとえば ${ion(t.s,q)}。周期表の同じ縦の列（族）の元素は、同じ価数のイオンになりやすい。`;lab='周期表でイオンの価数'}
   else{const f=st==='tower'?fml(CPI[x].r):x[0]==='p'?ion(PII[x.slice(2)].f,PII[x.slice(2)].q):qSalt(PC[+x.slice(2)]).ch[0]&&(()=>{const q=qSalt(PC[+x.slice(2)]);return q.ch[q.a]})(),nm=st==='tower'?CPI[x].n:x[0]==='p'?PII[x.slice(2)].n:PC[+x.slice(2)][2];
     set=elsOf(f);p=`「${nm}」をつくっている元素を<b>すべて</b>クリックしよう`;ex=`${nm}（${f}）は ${set.map(s=>EL[s].n+'（'+s+'）').join('・')} でできている。`;lab='周期表で元素をさがす'}
   return[{p,set,any,ex,k2},lab]}
@@ -892,7 +899,8 @@ function padOk(){if(B.done||!B.buf.length)return;const you=padStr(),ok=you===B.q
   $('choices').querySelectorAll('button').forEach(b=>b.disabled=true);$('padOut').classList.add(ok?'okc':'ngc');
   const strip=t=>t.replace(/[()]/g,''),pm=!ok&&/[()]/.test(B.q.ans)&&!/[()]/.test(you)&&strip(B.q.ans)===you&&B.q.ans.match(/\(([^)]+)\)([₂₃₄₅₆])/),
     NUM={'₂':2,'₃':3,'₄':4,'₅':5,'₆':6},hint=pm?`<br><b class="oshii">おしい！数字はあっているけど、${pm[1]} が${NUM[pm[2]]}個なので ${pm[0]} のように（ ）が必要だよ。</b>`:'';
-  B.lead=hint.replace(/^<br>/,'')+(hint?'<br>':'');resolve(ok,ok?'':`<br>あなたの答え：<span class="yr">${you}</span>　正解：<span class="yr">${B.q.ans}</span>`)}
+  const nt=ok&&B.q.an&&you!==B.q.ans?`<b class="oshii">${you} でも正解！ふつうは ${B.q.ans} と書くよ。</b>`:!ok&&PADNOTE[you]&&B.st==='cave'||!ok&&PADNOTE[you]&&B.q.ans==='H⁺'?`<b class="oshii">${PADNOTE[you]}</b>`:'';
+  B.lead=hint.replace(/^<br>/,'')+(hint?'<br>':'')+nt;resolve(ok,ok?'':`<br>あなたの答え：<span class="yr">${you}</span>　正解：<span class="yr">${B.q.ans}</span>`)}
 /* ---- periodic table click ---- */
 const POS={H:[1,1],He:[1,18],Li:[2,1],C:[2,14],N:[2,15],O:[2,16],F:[2,17],Ne:[2,18],Na:[3,1],Mg:[3,2],Al:[3,13],Si:[3,14],P:[3,15],S:[3,16],Cl:[3,17],Ar:[3,18],K:[4,1],Ca:[4,2],Fe:[4,8],Cu:[4,11],Zn:[4,12],Br:[4,17],Ag:[5,11],I:[5,17],Ba:[6,2],Pb:[6,14]};
 const SHAPE_=(r,g)=>r===1?g===1||g===18:r<=3?g<=2||g>=13:true;
@@ -1154,7 +1162,7 @@ function fuse(){
     if(a.k==='noble'||b.k==='noble')msg='貴ガスは手が0本。だれとも結びつかないよ。';
     else if(a.k==='metal'&&b.k==='metal')msg='金属どうしは化合物にならない（とかしてまぜると「合金」になる）。';
     else if(hit)res=hit;
-    else if(comboId(F.a,F.na,F.b,F.nb)==='Fe3O4'){const kn=KNOWN.Fe3O4;msg=`手の数ルールではそろっていないけど…「${kn[0]}」（Fe₃O₄）という物質が実際にある！${kn[1]}このゲームのずかんには入っていないよ。`}
+    else if(['Fe3O4','N2O'].includes(comboId(F.a,F.na,F.b,F.nb))){const id=comboId(F.a,F.na,F.b,F.nb),kn=KNOWN[id];msg=`手の数ルールではそろっていないけど…「${kn[0]}」（${id.replace(/(\d)/g,d=>SUB[d])}）という物質が実際にある！${kn[1]}このゲームのずかんには入っていないよ。`}
     else if(!ok)msg=`手の数ルールでは、${ta} 本と ${tb} 本でそろっていない。個数を変えてピッタリにしてみよう。`;
     else if(gcd(F.na,F.nb)>1)msg=`手はピッタリ！でも ${F.na}：${F.nb} は約分できる。もっと少ない数でつくれるよ。`;
     else{const id=comboId(F.a,F.na,F.b,F.nb),kn=KNOWN[id];
