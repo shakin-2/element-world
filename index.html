@@ -94,7 +94,7 @@ h2.t.tsel{margin:26px 0 12px}
 .road{display:flex;align-items:center;gap:5px;font-size:13px;color:#1b1838;margin-bottom:5px}.road:empty{display:none}@media(max-width:600px){.road .rl{display:none}.road{gap:3px;padding:3px 5px}.road i{width:12px;height:12px;border-width:2px}.road i.boss{font-size:11px;padding:0 3px}}
 .ko{position:absolute;left:0;right:0;top:40%;margin:auto;width:fit-content;z-index:3;background:#1b1838;color:#fff;border:4px solid #fffdf5;box-shadow:0 0 0 4px #1b1838;padding:14px 22px;font:400 clamp(20px,3vw,30px) "DotGothic16",sans-serif;white-space:nowrap;display:none}.ko.show{display:block;animation:reveal .5s steps(5)}.road i{width:18px;height:18px;border:3px solid var(--line);background:#fffdf5;display:inline-block}.road i.done{background:var(--ok)}.road i.now{background:#ffd23f;animation:blink 1s steps(2) infinite}.road i.boss{width:auto;height:auto;padding:0 6px;font-style:normal;font-size:12px;line-height:18px;color:var(--line)}.road i.boss.now{background:#ff8a5c}@keyframes blink{50%{background:#fffdf5}}
 .k-boss{background:#d9452b}
-.tchbox .trow{display:flex;justify-content:space-between;align-items:center;gap:8px}.tchbox .tnode{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:0 0 58%}.tchbox .trow .tnode .sbtn{padding:4px 2px;font-size:13px;min-width:0}.tchbox .trow .sbtn{min-width:56px;padding:4px 8px}
+.tchb.dxb{position:static;display:inline-block;margin:0 0 10px}.tchb.dxb[hidden]{display:none}.tchbox .trow{display:flex;justify-content:space-between;align-items:center;gap:8px}.tchbox .tnode{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:0 0 58%}.tchbox .trow .tnode .sbtn{padding:4px 2px;font-size:13px;min-width:0}.tchbox .trow .sbtn{min-width:56px;padding:4px 8px}
 .tchb{position:absolute;top:8px;left:8px;background:#d9452b;color:#fff;font-size:12px;padding:2px 8px;border:2px solid var(--line)}
 .flinch{color:#d9480f}
 .hl{color:#e5384f;letter-spacing:1px}
@@ -188,7 +188,7 @@ body.kb .ch.kcur{transform:translateY(-2px)}
 .result.show{display:flex}
 .result .go{width:min(100%,320px)}
 .go.alt{background:var(--pan);color:var(--ink)}
-.result .big{width:150px;height:150px}
+.result .big{width:150px;height:150px}.hint{margin:6px auto 10px;max-width:520px}.hsay{position:relative;background:#fff4c2;border:3px solid var(--line);padding:8px 12px;text-align:left;font-size:15px;line-height:1.6;margin:0}.hsay b{color:#b5521b}.hmiss{align-self:stretch;width:100%;max-width:520px;margin:0 auto 8px;text-align:left;font-size:14px;box-sizing:border-box;padding:0 4px}.hmiss ul{margin:4px 0 0;padding-left:1.3em}.hmiss li{margin:2px 0}
 .result h2{font:400 26px/1.15 "DotGothic16",sans-serif;margin:0}
 section[hidden]{display:none}
 .lab{display:grid;gap:14px}
@@ -316,6 +316,7 @@ h2.t{font:400 22px/1.15 "DotGothic16",sans-serif;margin:0 0 4px}
 
 <div class="dlg" id="dlg" hidden></div>
 <section id="v-dex" hidden>
+  <p class="tchb dxb" id="dexDbg" hidden>デバッグモード：ずかんを全部表示中（記録は変わりません）</p>
   <div class="zh"><h2 class="t">元素モンスター</h2><span class="note" id="dexE"></span></div>
   <p class="note">腕の本数＝結合の手（価数）。金属はよろい型、非金属はまる型（非金属のうち貴ガスは手がないおばけ型）。</p>
   <div class="grid" id="dexEl" style="margin-top:10px"></div>
@@ -403,12 +404,12 @@ const CP=[
 const CPI=Object.fromEntries(CP.map(c=>[c.id,c]));
 /* real substances the simple "hands" rule cannot explain */
 const EX=[
- [[['C',1],['O',1]],'一酸化炭素','炭が不完全燃焼するとできる、無色・無臭の有毒な気体。C の手は4本のはずなのに O 1個とくっつく。高校では、三重結合のうち1本を O が電子を2個とも出す「配位結合」として学ぶ。'],
+ [[['C',1],['O',1]],'一酸化炭素','炭が不完全燃焼するとできる、無色・無臭の有毒な気体。C の手は4本のはずなのに O 1個とくっつく。'],
  [[['N',1],['O',1]],'一酸化窒素','エンジンや雷の高温で空気中の N₂ と O₂ からできる気体。電子が1つあまった（手が1本あまった）ままでも存在する、反応しやすい物質。'],
  [[['N',1],['O',2]],'二酸化窒素','NO が空気中の酸素とむすびついてできる赤褐色の有毒な気体。NO と同じく、電子が1つあまったまま存在する。'],
 ].map(([r,n,d])=>({r,n,d,id:r.map(([s,k])=>s+(k>1?k:'')).join('')}));
 /* ozone: three O atoms, a bent molecule the simple hand rule cannot explain */
-EX.push({r:[['O',3]],n:'オゾン',d:'うすい青色で特有のにおいがある気体。上空のオゾン層が太陽の紫外線をさえぎっている。O の手は2本なのに3個がつながる（高校で習う「配位結合」がかかわる）。',id:'O3',
+EX.push({r:[['O',3]],n:'オゾン',d:'うすい青色で特有のにおいがある気体。上空のオゾン層が太陽の紫外線をさえぎっている。O の手は2本なのに3個がつながる。',id:'O3',
   lay:{at:['O','O','O'],pos:[[24,19,8.5],[10,32,7.5],[38,32,7.5]],bonds:[[0,1],[0,2]],face:0}});
 const EXI=Object.fromEntries(EX.map(c=>[c.id,c]));
 /* hands match AND commonly seen: named in the lab, not in the dex */
@@ -436,7 +437,7 @@ const PI=[
  {id:'PO4',f:'PO₄',q:-3,n:'リン酸イオン',r:[['P',1],['O',4]],d:'リン酸カルシウム（骨や歯の成分）などにふくまれる。'},
  {id:'CH3COO',f:'CH₃COO',q:-1,n:'酢酸イオン',r:[['C',2],['H',3],['O',2]],d:'お酢の酸味のもと・酢酸 CH₃COOH から H⁺ がとれてできる。',
   lay:{at:['C','C','O','O','H','H','H'],pos:[[15,26,7],[29,26,7],[39,15,6],[39,37,6],[5,19,4],[5,33,4],[13,13,4]],bonds:[[0,1],[1,2],[1,3],[0,4],[0,5],[0,6]],face:1}},
- {id:'H3O',f:'H₃O',q:1,n:'オキソニウムイオン',r:[['O',1],['H',3]],d:'水 H₂O に H⁺ がくっついたもの。酸の水溶液の中にある。'},
+ {id:'H3O',f:'H₃O',q:1,n:'オキソニウムイオン',r:[['O',1],['H',3]],d:'水 H₂O に H⁺ がくっついたもの。酸の水溶液の中にある。「ヒドロニウムイオン」とよばれることもある。'},
 ];
 const PII=Object.fromEntries(PI.map(p=>[p.id,p]));
 /* [formula part, charge, name, polyatomic?] */
@@ -837,6 +838,23 @@ function TG(key){const[st,x]=key.split('|');let p,set,ex,any=0,lab,k2;
   else{const f=st==='tower'?fml(CPI[x].r):x[0]==='p'?ion(PII[x.slice(2)].f,PII[x.slice(2)].q):qSalt(PC[+x.slice(2)]).ch[0]&&(()=>{const q=qSalt(PC[+x.slice(2)]);return q.ch[q.a]})(),nm=st==='tower'?CPI[x].n:x[0]==='p'?PII[x.slice(2)].n:PC[+x.slice(2)][2];
     set=elsOf(f);p=`「${nm}」をつくっている元素を<b>すべて</b>クリックしよう`;ex=`${nm}（${f}）は ${set.map(s=>EL[s].n+'（'+s+'）').join('・')} でできている。`;lab='周期表で元素をさがす'}
   return[{p,set,any,ex,k2},lab]}
+const HINTS={
+forest:['元素記号の1文字目は大文字、2文字目は小文字だよ。Co（コバルト）と CO（一酸化炭素）は別ものなんだ。','元素記号は英語やラテン語の名前から来ているものが多いよ。Na（ナトリウム）、K（カリウム）、Fe（鉄）、Cu（銅）、Ag（銀）は、日本語の名前と頭文字が合わないから注意してね。','周期表は、横の行が「周期」、たての列が「族」だよ。左から右へ、原子番号の順に並んでいるんだ。','周期表のいちばん右の列は貴ガス（He、Ne、Ar…）。ほかの元素とほとんど結びつかない、手が0本のなかまだよ。'],
+cave:['周期表の左のほうの金属は電子を出して＋に、右のほうの非金属は電子をもらって－になりやすいよ。','1族は 1＋、2族は 2＋、17族は 1－、16族は 2－。族を見ると、イオンの電荷がわかるよ。','電荷は元素記号の右上に「数字→符号」の順で書くよ。Mg²⁺ のように書いて、Mg⁺² とは書かないんだ。1 のときは数字を書かずに Na⁺、Cl⁻ になるよ。','「〜化物イオン」は－のイオン。塩化物イオンは Cl⁻、酸化物イオンは O²⁻、硫化物イオンは S²⁻ だよ。','鉄（Fe²⁺／Fe³⁺）、銅（Cu²⁺）、亜鉛（Zn²⁺）、銀（Ag⁺）は族のルールが使いにくいから、そのまま覚えちゃおう。'],
+tower:['イオンでできた物質は、＋と－の電荷の合計が0になるように個数を決めるよ。Ca²⁺ と Cl⁻ なら、Cl を2個で CaCl₂ になるんだ。','名前は後ろから読むと化学式の順番になるよ。「塩化ナトリウム」は ナトリウム→塩化 の順で NaCl だよ。','原子の個数は元素記号の右下に小さく書くよ。1個のときは書かないから、H₂O は H₂O₁ とは書かないんだ。','結合の手の数をそろえるのもコツだよ。O は手が2本、H は手が1本だから、O 1個に H が2個くっついて H₂O になるんだ。','水（H₂O）、二酸化炭素（CO₂）、アンモニア（NH₃）のようなよく出る分子は、名前と化学式をセットで覚えよう。'],
+ruins:['多原子イオンは、いくつかの原子がひとかたまりになったイオンだよ。かたまり全体で電荷をもっているんだ。','よく出る多原子イオンは6つ：硫酸イオン SO₄²⁻、硝酸イオン NO₃⁻、炭酸イオン CO₃²⁻、水酸化物イオン OH⁻、アンモニウムイオン NH₄⁺、リン酸イオン PO₄³⁻。','多原子イオンが2個以上いるときは、かっこでくくって数を右下に書くよ。水酸化カルシウムは Ca(OH)₂ だよ。','化合物をつくるときも、＋と－の電荷の合計を0にするのがルールだよ。多原子イオンもかたまりのまま数えてね。','「〜酸イオン」は、酸から H⁺ がはなれたもの。硫酸 H₂SO₄ から H⁺ が2個はなれると SO₄²⁻ になるんだ。'],
+hell:{a:['化学式の右下の数字は、粒1個の中の原子の数。前にある数は、粒が何個あるかだよ。2H₂O の H原子は 2×2＝4個 になるんだ。'],b:['化学反応式は、左と右で原子の種類と数がぴったり同じになるよ。1つずつ数えてくらべてみよう。','そろえるときは、化学式の前の係数だけを変えるよ。H₂O を H₂O₂ に変えたら、別の物質になっちゃうんだ。'],c:['係数の比は、反応する粒の数の比だよ。2H₂ ＋ O₂ → 2H₂O なら、H₂ と O₂ は 2：1 で反応するんだ。','粒の数がふえても、比は変わらないよ。比が 2：1 なら、片方が6個のときもう片方は3個。何倍になっているかを考えよう。']}};
+function missList(){const seen={};return(B.ms||[]).filter(m=>{const k=m.l+'|'+m.a;if(m.f==='pt'||seen[k])return false;return seen[k]=1})}
+function hintOf(){const h=HINTS[B.st];if(!h)return'';let a=h;if(B.st==='forest'){const m=(B.ms||[]).slice(-1)[0];a=m&&m.f==='pt'?[h[2]]:[h[0],h[1],h[3]]}else if(B.st==='cave'){const m=(B.ms||[]).slice(-1)[0];a=m&&m.f==='pt'?[h[1]]:[h[0],h[2],h[3],h[4]]}if(!Array.isArray(h)){const m=(B.ms||[]).slice(-1)[0],t=m&&m.t;a=t&&h[t]?h[t]:[...h.a,...h.b,...h.c]}return a[Math.floor(Math.random()*a.length)]}
+const txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+function missRec(){try{const q=B.q,k=String(q.key),x=k.split('|')[1]||'',st=B.st;let l,a;
+  if(st==='hell'){l=txt(q.p.replace(/<\/span><\/span>/g,'</span></span> '));a='答え：'+(q.ans!=null?q.ans:q.ch[q.a])+(x[0]==='b'?'':'個')}
+  else if(st==='forest'){const t=EL[x];l=t.n;a=t.s+(q.fmt==='pt'?`（第${POS[t.s][0]}周期・${POS[t.s][1]}族）`:'')}
+  else if(st==='cave'){const t=EL[x];l=t.n+'のイオン';a=ion(t.s,t.q)}
+  else if(st==='tower'){const c=CPI[x];l=c.n;a=fml(c.r)}
+  else if(x[0]==='p'){const t=PII[x.slice(2)];l=t.n;a=ion(t.f,t.q)}
+  else{const c=PC[+x.slice(2)],sq=qSalt(c);l=c[2];a=sq.ch[sq.a]}
+  B.ms=B.ms||[];B.ms.push({l,a:txt(String(a)),t:st==='hell'?x[0]:'',f:q.fmt})}catch(e){}}
 function wLabel(key){const[st,x]=key.split('|'),sn=ST.find(s=>s.id===st).n;let t;
   if(st==='forest')t=`元素記号と名前：${EL[x].n}`;else if(st==='cave')t=`${EL[x].n}のイオンの化学式`;else if(st==='tower')t=`${CPI[x].n}の化学式`;else if(st==='hell'){const id=x.slice(2);t=x[0]==='a'?`${MOLS[id]}の原子の数`:`${RXI[id].n}の${x[0]==='b'?'係数':'粒の数'}`}
   else t=x[0]==='p'?`${PII[x.slice(2)].n}の化学式`:`${PC[+x.slice(2)][2]}の化学式`;
@@ -1006,7 +1024,7 @@ function sndIcon(){const on=S.snd.bgm||S.snd.se;['hSnd','qSnd'].forEach(id=>{con
 function resolve(ok,yours=''){
   if(B.done)return;B.done=true;setTimeout(()=>B.lead='',0);{const sk=String(B.q.key).split('|')[0];S.qn=S.qn||{};S.qn[sk]=(S.qn[sk]||0)+1}if(B.q.fmt==='pt')ptReveal();
   let extra='',extra2='';const key=B.q.key;
-  if(!ok){S.miss[key]=(S.miss[key]||0)+1;S.weak[key]=1;if(B.st!=='review'&&S.run)S.run.miss=1}
+  if(!ok){S.miss[key]=(S.miss[key]||0)+1;S.weak[key]=1;if(B.st!=='review'&&S.run)S.run.miss=1;if(B.st!=='review')missRec()}
   if(B.st==='review'){B.qi++;se(ok?'ok':'ng');if(ok){delete S.weak[key];B.got++;B.hp--;S.stk++;anim($('pa'),'lunge');setTimeout(()=>anim($('en'),'shake'),180);$('pop').textContent='HIT!';anim($('pop'),'popup');extra='<br>にがてを1つこくふく！'}else{S.stk=0;anim($('pa'),'shake');hitFx();extra='<br>解説を読んで覚えよう。この問題はにがてリストに残ります。'}
     $('fb').innerHTML=`<b style="color:var(${ok?'--ok':'--ng'})">${ok?'せいかい！':'ざんねん…'}</b>${B.lead||''}${B.q.ex}${yours}${extra}`;FX($('fb'));$('fb').className='fb show';
     $('go').textContent=B.qi>=B.subj.length?'けっかを見る':'つぎのもんだい';showGo(ok);save();hud();return}
@@ -1040,7 +1058,7 @@ function finish(){B.over=1;battling(false);setTimeout(()=>{bgmSync();if(B.st!=='
   const info=infoOf(k);
   $('prompt').style.display='none';$('choices').style.display='none';$('fb').className='fb';$('go').className='go';
   $('result').innerHTML=win?`<div class="big">${spr(k)}</div><h2>${nm} をつかまえた！</h2><p class="note">${isNew?'ずかんに新しく登録！':'もう持っているモンスター。'} ${info}</p><p class="note">のこりのハート <span class="hl">${'♥'.repeat(B.life)}${'♡'.repeat(B.lmax-B.life)}</span>（${healed?'つかまえたので1つ回復！':'満タンのまま'}次のバトルへ）</p><button class="go show" id="again">${S.run.node===ROADN(B.st)-1?'ボスへすすむ！':`つぎのバトルへ（道のり ${S.run.node+1}/${ROADN(B.st)}）`}</button><button class="go show alt" id="toTitle">タイトルへもどる</button>`
-    :`<div class="big">${spr(S.partner)}</div><h2>にげられちゃった…</h2><p class="note">解説を読んでもう一度チャレンジ。まちがえた問題こそ覚えるチャンス！<br>もう一度たたかうと、ハートは全回復する。</p><button class="go show" id="again">もう一度たたかう</button><button class="go show alt" id="toTitle">タイトルへもどる</button>`;
+    :`<div class="big">${spr(S.partner)}</div><h2>にげられちゃった…</h2><div class="hint"><p class="hsay"><b>${obj(S.partner).n}からのヒント</b><br>${hintOf()}</p></div>${missList().length?`<div class="hmiss"><b>今回まちがえた問題</b><ul>${missList().map(m=>`<li>${m.l}${m.a?`${m.t?'　':' → '}<b>${m.a}</b>`:''}</li>`).join('')}</ul></div>`:''}<p class="note">まちがえた問題こそ覚えるチャンス！もう一度たたかうと、ハートは全回復する。</p><button class="go show" id="again">もう一度たたかう</button><button class="go show alt" id="toTitle">タイトルへもどる</button>`;
   $('result').className='result show';setCur($('again'));save();hud();stages();
 }
 /* stage bosses: monsters from モル計算クエスト holding one of our friends captive (32x32 dot sprites) */
@@ -1184,20 +1202,20 @@ const HINT={H2:'いちばん軽い気体。燃えると水ができる',O2:'空�
  FeS:'2つの物質を加熱してできる黒い物質。もとの金属とちがって磁石につかない',Ag2O:'加熱すると分解して、気体と白っぽい金属に分かれる黒い粉',Fe2O3:'赤さびの主成分',FeO:'黒さびにふくまれる黒い物質の1つ',SiO2:'水晶やガラスの主成分',KI:'うがい薬などに使われる白い固体',
  CaF2:'ホタル石の主成分',Al2O3:'ルビーやサファイアの主成分',CO:'炭が不完全燃焼するとできる、無色・無臭の有毒な気体',NO:'エンジンや雷の高温で、空気からできる無色の気体',NO2:'赤褐色の有毒な気体。大気汚染の原因の1つ',O3:'うすい青色で特有のにおいの気体。上空で紫外線をさえぎる'};
 /* ---------- dex ---------- */
-function dex(){
+function dex(){const DX=!!(S.teach&&S.teach.dx);$('dexDbg').hidden=!DX;
   $('dexE').textContent=`${Object.keys(S.owned).length} / ${E.length}`;$('dexC').textContent=`${Object.keys(S.comp).length} / ${CP.length}`;
-  $('dexEl').innerHTML=E.map(e=>{const o=S.owned[e.s];return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?elSVG(e):elSVG(MYST)}<div class="nm"><span>${o?e.s:'？'}</span><small>${e.z}番</small></div><strong>${o?e.n:'？？？'}</strong><span class="kind k-${o?e.k:'unk'}" style="align-self:flex-start">${o?kindJ[e.k]:'？？'}</span><p>${o?`手 ${e.h}本${e.q?'／イオン '+ion(e.s,e.q):''}。${e.f}`:'バトルでつかまえよう'}</p></button>`}).join('');
-  $('dexCo').innerHTML=CP.map(c=>{const o=S.comp[c.id];return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(c):elSVG(MYST)}<div class="nm"><span>${o?fml(c.r):'？'}</span></div><strong>${o?c.n:'？？？'}</strong><p>${o?c.d+(ionNote(c)?'<br><b>※</b>'+ionNote(c):''):'合成ラボか化学式の塔で発見'}</p></button>`}).join('');
+  $('dexEl').innerHTML=E.map(e=>{const o=S.owned[e.s]||DX;return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?elSVG(e):elSVG(MYST)}<div class="nm"><span>${o?e.s:'？'}</span><small>${e.z}番</small></div><strong>${o?e.n:'？？？'}</strong><span class="kind k-${o?e.k:'unk'}" style="align-self:flex-start">${o?kindJ[e.k]:'？？'}</span><p>${o?`手 ${e.h}本${e.q?'／イオン '+ion(e.s,e.q):''}。${e.f}`:'バトルでつかまえよう'}</p></button>`}).join('');
+  $('dexCo').innerHTML=CP.map(c=>{const o=S.comp[c.id]||DX;return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(c):elSVG(MYST)}<div class="nm"><span>${o?fml(c.r):'？'}</span></div><strong>${o?c.n:'？？？'}</strong><p>${o?c.d+(ionNote(c)?'<br><b>※</b>'+ionNote(c):''):'合成ラボか化学式の塔で発見'}</p></button>`}).join('');
   const ws=Object.keys(S.miss).sort((a,b)=>S.miss[b]-S.miss[a]),nw=Object.keys(S.weak).length;
   $('dexWn').textContent=`にがて ${nw}問`;
   $('dexW').innerHTML=ws.length?ws.slice(0,15).map(k=>{const L=wLabel(k);return `<li><b>${S.miss[k]}回</b><span>${L.t}（${L.sn}）${S.weak[k]?'':' <em style="color:var(--ok);font-style:normal">こくふく！</em>'}</span></li>`}).join(''):'<li><span>まだまちがえた問題はありません。</span></li>';
   $('dexWb').innerHTML=nw?`<button class="tbtn" id="dexRv">にがて復習をはじめる（${nw}問）</button>`:'';
   $('dexX').textContent=`${Object.keys(S.ex).length} / ${EX.length}`;
-  $('dexXi').innerHTML=EX.map(x=>{const k='x:'+x.id,o=S.ex[x.id];return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(x):elSVG(MYST)}<div class="nm"><span>${o?fml(x.r):'？'}</span></div><strong>${o?x.n:'？？？'}</strong><p>${o?x.d:'合成ラボで、手の数がそろわない組み合わせをためしてみよう'}</p></button>`}).join('');
+  $('dexXi').innerHTML=EX.map(x=>{const k='x:'+x.id,o=S.ex[x.id]||DX;return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(x):elSVG(MYST)}<div class="nm"><span>${o?fml(x.r):'？'}</span></div><strong>${o?x.n:'？？？'}</strong><p>${o?x.d:'合成ラボで、手の数がそろわない組み合わせをためしてみよう'}</p></button>`}).join('');
   $('dexB').textContent=`${ST.filter(t=>S.bk[t.id]).length} / ${ST.length}`;
-  $('dexBo').innerHTML=ST.map(t=>{const b=BOSSES[t.id],n=S.bk[t.id]||0;return `<button class="card ${n?'':'locked'}" ${n?'':'disabled'}>${molSVG(b)}<div class="nm"><span>${n?b.n:'？？？'}</span></div><strong>${t.n}のボス</strong><p>${n?`${b.desc}<br>たおした回数：${n}回<br>${b.ally?`助けたなかま：${EL[b.ally].n}（${b.ally}）`:'たおして魔界に平和をとりもどした'}`:`${t.n}の道のりの最後で待ちかまえている`}</p></button>`}).join('');
+  $('dexBo').innerHTML=ST.map(t=>{const b=BOSSES[t.id],n=S.bk[t.id]||0,sh=n||DX;return `<button class="card ${sh?'':'locked'}" ${sh?'':'disabled'}>${molSVG(b)}<div class="nm"><span>${sh?b.n:'？？？'}</span></div><strong>${t.n}のボス</strong><p>${sh?`${b.desc}<br>たおした回数：${n}回<br>${b.ally?`助けたなかま：${EL[b.ally].n}（${b.ally}）`:'たおして魔界に平和をとりもどした'}`:`${t.n}の道のりの最後で待ちかまえている`}</p></button>`}).join('');
   $('dexP').textContent=`${Object.keys(S.pion).length} / ${PI.length}`;
-  $('dexPi').innerHTML=PI.map(x=>{const k='p:'+x.id,o=S.pion[x.id];return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(x):elSVG(MYST)}<div class="nm"><span>${o?ion(x.f,x.q):'？'}</span></div><strong>${o?x.n:'？？？'}</strong><p>${o?x.d:'多原子イオンの遺跡でつかまえよう'}</p></button>`}).join('');
+  $('dexPi').innerHTML=PI.map(x=>{const k='p:'+x.id,o=S.pion[x.id]||DX;return `<button class="card ${o?'':'locked'}" ${o?'':'disabled'}>${o?coSVG(x):elSVG(MYST)}<div class="nm"><span>${o?ion(x.f,x.q):'？'}</span></div><strong>${o?x.n:'？？？'}</strong><p>${o?x.d:'多原子イオンの遺跡でつかまえよう'}</p></button>`}).join('');
 }
 
 /* ---------- events ---------- */
@@ -1242,6 +1260,7 @@ function teachDlg(){const t=S.teach,on=k=>t[k]?'on':'';
   $('dlg').innerHTML=`<div class="dbox tbox tchbox"><h3>デバッグモード</h3>
    <div class="trow"><span>全ステージを開く</span><button class="sbtn ${on('st')}" data-tk="st">${t.st?'ON':'OFF'}</button></div>
    <div class="trow"><span>あいぼうを全員えらべる</span><button class="sbtn ${on('al')}" data-tk="al">${t.al?'ON':'OFF'}</button></div>
+   <div class="trow"><span>ずかんを全部見る</span><button class="sbtn ${on('dx')}" data-tk="dx">${t.dx?'ON':'OFF'}</button></div>
    <p class="note" style="margin:0">ステージの道のりを選んで、すぐに始める</p>
    ${ST.map(st=>`<div class="trow"><span>${st.n}</span><span class="tnode">${[0,1,2,3].map(n=>`<button class="sbtn" data-ts="${st.id}" data-tn="${n}">${n<3?n+1:'ボス'}</button>`).join('')}</span></div>`).join('')}
    <p class="note" style="margin:0">ON にしてもクリアやずかんの記録は書きかわりません（遊んだ結果は記録されます）。デバッグモードを終えると元にもどります。</p>
