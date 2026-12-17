@@ -164,7 +164,7 @@ header .tab.snd{min-width:0;padding:0;font-size:15px}header .tabs,header .hmenu{
 .oshii{color:#d9480f;font-size:17px;display:inline}.yr{font-weight:bold;font-size:18px;color:var(--ink,#1c1a33)}
 body.kb .key.kcur,body.kb .pc.kcur{outline:3px solid #ff6b3d;outline-offset:1px}
 .ptab{display:grid;grid-template-columns:14px repeat(18,minmax(0,1fr));gap:2px}.pn{font-size:10px;color:var(--sub);text-align:center;align-self:end;line-height:1.2}.pn.rw{align-self:center}.pc{aspect-ratio:1;border:2px solid var(--line);background:var(--soft);font-size:clamp(9px,1.25vw,14px);padding:0;min-width:0}.pc.e{border-color:#b9b2a0;background:#d6d1c4;cursor:default}.pc.ok{background:var(--ok);color:#fff}
-.pc.used{background:repeating-linear-gradient(45deg,#cfc9bb 0 4px,#bdb6a6 4px 8px);color:#7d7666;cursor:not-allowed;border-color:#a39c8b}.pc.hr{box-shadow:0 0 0 2px #ff8a3d}.pc.e.hr{background:#efd9a8}.pmsg{margin:6px 0 0;color:#d9480f;font-size:13px;min-height:1em}
+.pc.used{background:repeating-linear-gradient(45deg,#cfc9bb 0 4px,#bdb6a6 4px 8px);color:#7d7666;cursor:not-allowed;border-color:#a39c8b}.pc.hr{box-shadow:0 0 0 2px #ff8a3d}.pmsg{margin:6px 0 0;color:#d9480f;font-size:13px;min-height:1em}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .pcard{display:flex;align-items:center;gap:8px;border:3px solid var(--line);background:var(--pan);box-shadow:4px 4px 0 var(--line);padding:6px 10px 6px 6px;text-align:left}
 .pcard.locked .pi svg{filter:brightness(0) opacity(.3)}.pcard.locked{opacity:.85;cursor:default}.pcard.on{background:#fff3c4;outline:3px solid #ff8a3d;outline-offset:-6px}.pcard .pi{width:56px;flex:none;aspect-ratio:1}.pcard .pi svg{width:100%;height:100%;display:block}
@@ -952,11 +952,16 @@ function padOk(){if(B.done||!B.buf.length)return;const you=padStr(),ok=you===B.q
 /* ---- periodic table click ---- */
 const POS={H:[1,1],He:[1,18],Li:[2,1],C:[2,14],N:[2,15],O:[2,16],F:[2,17],Ne:[2,18],Na:[3,1],Mg:[3,2],Al:[3,13],Si:[3,14],P:[3,15],S:[3,16],Cl:[3,17],Ar:[3,18],K:[4,1],Ca:[4,2],Fe:[4,8],Cu:[4,11],Zn:[4,12],Br:[4,17],Ag:[5,11],I:[5,17],Ba:[6,2],Pb:[6,14]};
 const SHAPE_=(r,g)=>r===1?g===1||g===18:r<=3?g<=2||g>=13:true;
-function ptHTML(){const at={};Object.entries(POS).forEach(([s,[r,g]])=>at[r+','+g]=s);let h='<div class="ptab">';
+function ptHTML(){const at={};Object.entries(POS).forEach(([s,[r,g]])=>at[r+','+g]=s);let h='<div class="ptab">';const oz=ozOf();
   for(let g=1;g<=18;g++)h+=`<span class="pn" style="grid-row:1;grid-column:${g+1}">${g}</span>`;
   for(let r=1;r<=6;r++){h+=`<span class="pn rw" style="grid-row:${r+1};grid-column:1">${r}</span>`;
-    for(let g=1;g<=18;g++){const x=at[r+','+g],st=`grid-row:${r+1};grid-column:${g+1}`;const hr=perk('O')&&B.q.set.some(e=>POS[e]&&POS[e][0]===r)?' hr':'';const us=x&&B.st==='cave'&&(B.ptUsed||[]).includes(x);if(x)h+=us?`<button class="pc used${hr}" data-e="${x}" data-rg="${r},${g}" style="${st}" disabled title="このバトルでは選択ずみ">${x}</button>`:`<button class="pc${hr}" data-e="${x}" data-rg="${r},${g}" style="${st}"></button>`;else if(SHAPE_(r,g))h+=`<span class="pc e${hr}" style="${st}"></span>`}}
+    for(let g=1;g<=18;g++){const x=at[r+','+g],st=`grid-row:${r+1};grid-column:${g+1}`;const hr=oz&&oz.some(z=>r>=z[0]&&r<z[0]+3&&g>=z[1]&&g<z[1]+3)?' hr':'';const us=x&&B.st==='cave'&&(B.ptUsed||[]).includes(x);if(x)h+=us?`<button class="pc used${hr}" data-e="${x}" data-rg="${r},${g}" style="${st}" disabled title="このバトルでは選択ずみ">${x}</button>`:`<button class="pc${hr}" data-e="${x}" data-rg="${r},${g}" style="${st}"></button>`;else if(SHAPE_(r,g))h+=`<span class="pc e" style="${st}"></span>`}}
   return h+`</div><button class="key fn ok2 ptok" id="ptOk" disabled>けってい</button><p class="note ptn">${ptMulti()?'あてはまる元素をすべてえらんでから「けってい」。':'えらんでから「けってい」。'}もう一度おすとえらび直せるよ。`+'上の数字が「族」、左の数字が「周期」。灰色のマスはこのゲームに出てこない元素。答えると元素記号が見えるよ。</p>'}
+/* oxygen partner: light a 3x3 box that holds one answer element, shifted at random so the answer is not always in the middle */
+function ozOf(){if(!perk('O'))return null;if(B.q.oz)return B.q.oz;const U=B.st==='cave'?(B.ptUsed||[]):[],c=B.q.set.filter(e=>POS[e]&&!U.includes(e)),pool=c.length?c:B.q.set.filter(e=>POS[e]);if(!pool.length)return null;
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),box=e=>{const[tr,tg]=POS[e];return[ri(Math.max(1,tr-2),Math.min(tr,4)),ri(Math.max(1,tg-2),Math.min(tg,16))]};
+  /* compounds: one box per element; one-answer questions: one box */
+  return B.q.oz=ptMulti()?pool.map(box):[box(pool[Math.floor(Math.random()*pool.length)])]}
 const ptReveal=()=>$('choices').querySelectorAll('.pc[data-e]').forEach(b=>b.textContent=b.dataset.e);
 /* select cells (click again to cancel), then press けってい */
 const ptMulti=()=>!B.q.any&&B.q.set.length>1;
@@ -1170,8 +1175,8 @@ const unlocked=i=>i===0||S.clear[ST[i-1].id]||S.unl[ST[i].id]||!!(S.teach&&S.tea
 const hasAl=x=>!!(S.ally[x]||(S.teach&&S.teach.al));
 const starsOf=id=>[!!S.clear[id],pool(id).every(has),!!S.perfect[id]];
 /* partners chosen on the title screen, each with a strength */
-const LIFE=()=>perk('He')?7:5;
-const PERK={H:['選択肢に強い','選択肢の問題で、まちがいが1つ消えて3択になる'],C:['入力パッドに強い','入力パッドでまちがえても、1バトルに1回だけ入力し直せる'],O:['周期表に強い','周期表の問題で、答えのある周期（横の行）が光る'],Na:['ボスに強い','ボス戦で攻撃力アップ！9問ではなく6問（各2問）でたおせる'],He:['守りに強い','ハートが7つになる（ふつうは5つ）'],Li:['すばやさに強い','アクティブモードで、敵がこうげきしてくるまでの時間が10秒のびる']};
+const LIFE=()=>perk('He')?8:5;
+const PERK={H:['選択肢に強い','選択肢の問題で、まちがいが1つ消えて3択になる'],C:['入力パッドに強い','入力パッドでまちがえても、1バトルに1回だけ入力し直せる'],O:['周期表に強い','周期表の問題で、答えの元素のまわり（3×3マス）が光る'],Na:['ボスに強い','ボス戦で攻撃力アップ！9問ではなく6問（各2問）でたおせる'],He:['守りに強い','ハートが8つになる（ふつうは5つ）'],Li:['すばやさに強い','アクティブモードで、敵がこうげきしてくるまでの時間が10秒のびる']};
 const perk=x=>S.partner==='e:'+x;
 function partners(){$('tPart').innerHTML=Object.entries(PERK).map(([x,[a,b]])=>{const ok=hasAl(x),st=allyOf(x),sn=st&&ST.find(t=>t.id===st).n;
     return ok?`<button class="pcard ${perk(x)?'on':''}" data-pt="${x}"><div class="pi">${elSVG(EL[x])}</div><div class="pt"><b>${EL[x].n}（${x}）</b><span class="pk">${a}</span><small>${b}</small></div></button>`
